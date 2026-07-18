@@ -1,0 +1,13 @@
+# Godot
+.godot/
+*.uid
+*.import
+
+# Java
+.gradle/
+build/
+*.class
+
+# Go
+*.exe
+*.test
