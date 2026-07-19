@@ -94,13 +94,26 @@ public class GcProbe {
     }
 
     static void report(int garbageKB, long[] workNs, long wallNs) {
+        long[] sorted = workNs.clone();
+        Arrays.sort(sorted);
+
+        int missed = 0;
+        for (long ns : workNs) if (ns > FRAME_BUDGET_NS) missed++;
 
         double allocMBs = (garbageKB / 1024.0) * 60.0;
 
         System.out.printf("%5d KB/frame (%.0f MB/s) | frames %d%n",
                 garbageKB, allocMBs, workNs.length);
-        System.out.printf("    work %.3f ms per frame on average%n", Arrays.stream(workNs).average().orElse(0) / 1e6);
+        System.out.printf("    work per frame  p50 %6.3f ms   p99 %6.3f ms   p99.9 %6.3f ms   max %7.3f ms%n",
+                pct(sorted, 0.50) / 1e6, pct(sorted, 0.99) / 1e6,
+                pct(sorted, 0.999) / 1e6, sorted[sorted.length - 1] / 1e6);
+        System.out.printf("    over 16.67ms    %d / %d (%.2f%%)%n",
+                missed, workNs.length, 100.0 * missed / workNs.length);
         System.out.printf("    wall %.1f s (target %.1f s)   [sink %.0f]%n%n",
                 wallNs / 1e9, workNs.length * FRAME_BUDGET_NS / 1e9, sinkSum);
+    }
+
+    static long pct(long[] sorted, double p) {
+        return sorted[(int) ((sorted.length - 1) * p)];
     }
 }
