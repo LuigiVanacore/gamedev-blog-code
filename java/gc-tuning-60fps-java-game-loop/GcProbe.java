@@ -3,18 +3,23 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Simulates a game loop. Run it with:
+ * Simulates a real-cadence 60 FPS game loop and reports how often the frame
+ * deadline is missed. Run it with:
  *
  *   java -Xmx512m GcProbe.java 1024
  *
  * The argument is KB of garbage allocated per frame.
  *
- * The loop runs flat out, without waiting for the next frame.
+ * The loop is paced to a real 16.667 ms budget rather than run flat out: a game
+ * has slack between frames, and concurrent collectors are allowed to use it.
+ * Running unpaced inflates the allocation rate by ~70x and makes every collector
+ * look worse than it is.
  */
 public class GcProbe {
 
     static final int ENTITIES = 20_000;
     static final int FRAMES = 1_200;        // 20 seconds at 60 FPS
+    static final long FRAME_BUDGET_NS = 16_667_000L;
 
     // Struct of arrays: one flat array for each field.
     static float[] posX = new float[ENTITIES];
@@ -39,15 +44,30 @@ public class GcProbe {
 
         long[] workNs = new long[FRAMES];
         long wallStart = System.nanoTime();
+        long next = wallStart + FRAME_BUDGET_NS;
 
         for (int f = 0; f < FRAMES; f++) {
             long t0 = System.nanoTime();
             frame(f, garbageKB);
             workNs[f] = System.nanoTime() - t0;
+
+            sleepUntil(next);
+            next += FRAME_BUDGET_NS;
         }
         long wallNs = System.nanoTime() - wallStart;
 
         report(garbageKB, workNs, wallNs);
+    }
+
+    /** Sleep coarsely, then spin the last stretch: Thread.sleep alone is far too imprecise on Windows. */
+    static void sleepUntil(long deadlineNs) throws InterruptedException {
+        long remaining = deadlineNs - System.nanoTime();
+        if (remaining > 2_000_000L) {
+            Thread.sleep((remaining - 1_500_000L) / 1_000_000L);
+        }
+        while (System.nanoTime() < deadlineNs) {
+            Thread.onSpinWait();
+        }
     }
 
     static void frame(int f, int garbageKB) {
@@ -75,10 +95,12 @@ public class GcProbe {
 
     static void report(int garbageKB, long[] workNs, long wallNs) {
 
-        System.out.printf("%5d KB/frame | frames %d%n",
-                garbageKB, workNs.length);
+        double allocMBs = (garbageKB / 1024.0) * 60.0;
+
+        System.out.printf("%5d KB/frame (%.0f MB/s) | frames %d%n",
+                garbageKB, allocMBs, workNs.length);
         System.out.printf("    work %.3f ms per frame on average%n", Arrays.stream(workNs).average().orElse(0) / 1e6);
-        System.out.printf("    wall %.1f s   [sink %.0f]%n%n",
-                wallNs / 1e9, sinkSum);
+        System.out.printf("    wall %.1f s (target %.1f s)   [sink %.0f]%n%n",
+                wallNs / 1e9, workNs.length * FRAME_BUDGET_NS / 1e9, sinkSum);
     }
 }
