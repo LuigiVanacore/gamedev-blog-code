@@ -1,12 +1,14 @@
+import java.lang.management.GarbageCollectorMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 /**
  * Simulates a real-cadence 60 FPS game loop and reports how often the frame
- * deadline is missed. Run it with:
+ * deadline is missed, plus GC activity. Run once per collector:
  *
- *   java -Xmx512m GcProbe.java 1024
+ *   java -XX:+UseG1GC -Xmx512m GcProbe.java 1024
  *
  * The argument is KB of garbage allocated per frame.
  *
@@ -42,6 +44,9 @@ public class GcProbe {
             velY[i] = 0.5f;
         }
 
+        long gcCountBefore = totalGcCount();
+        long gcTimeBefore = totalGcTimeMs();
+
         long[] workNs = new long[FRAMES];
         long wallStart = System.nanoTime();
         long next = wallStart + FRAME_BUDGET_NS;
@@ -56,7 +61,8 @@ public class GcProbe {
         }
         long wallNs = System.nanoTime() - wallStart;
 
-        report(garbageKB, workNs, wallNs);
+        report(gcName(), garbageKB, workNs, wallNs,
+                totalGcCount() - gcCountBefore, totalGcTimeMs() - gcTimeBefore);
     }
 
     /** Sleep coarsely, then spin the last stretch: Thread.sleep alone is far too imprecise on Windows. */
@@ -93,7 +99,36 @@ public class GcProbe {
         }
     }
 
-    static void report(int garbageKB, long[] workNs, long wallNs) {
+    static String gcName() {
+        for (GarbageCollectorMXBean b : ManagementFactory.getGarbageCollectorMXBeans()) {
+            String n = b.getName();
+            if (n.startsWith("G1")) return "G1";
+            if (n.startsWith("ZGC")) return "ZGC (generational)";
+            if (n.startsWith("PS")) return "Parallel";
+            if (n.equals("Copy")) return "Serial";
+        }
+        return "unknown";
+    }
+
+    static long totalGcCount() {
+        long n = 0;
+        for (GarbageCollectorMXBean b : ManagementFactory.getGarbageCollectorMXBeans()) {
+            long c = b.getCollectionCount();
+            if (c > 0) n += c;
+        }
+        return n;
+    }
+
+    static long totalGcTimeMs() {
+        long t = 0;
+        for (GarbageCollectorMXBean b : ManagementFactory.getGarbageCollectorMXBeans()) {
+            long c = b.getCollectionTime();
+            if (c > 0) t += c;
+        }
+        return t;
+    }
+
+    static void report(String gc, int garbageKB, long[] workNs, long wallNs, long gcCount, long gcTimeMs) {
         long[] sorted = workNs.clone();
         Arrays.sort(sorted);
 
@@ -102,13 +137,13 @@ public class GcProbe {
 
         double allocMBs = (garbageKB / 1024.0) * 60.0;
 
-        System.out.printf("%5d KB/frame (%.0f MB/s) | frames %d%n",
-                garbageKB, allocMBs, workNs.length);
+        System.out.printf("%-20s | %5d KB/frame (%.0f MB/s) | frames %d%n",
+                gc, garbageKB, allocMBs, workNs.length);
         System.out.printf("    work per frame  p50 %6.3f ms   p99 %6.3f ms   p99.9 %6.3f ms   max %7.3f ms%n",
                 pct(sorted, 0.50) / 1e6, pct(sorted, 0.99) / 1e6,
                 pct(sorted, 0.999) / 1e6, sorted[sorted.length - 1] / 1e6);
-        System.out.printf("    over 16.67ms    %d / %d (%.2f%%)%n",
-                missed, workNs.length, 100.0 * missed / workNs.length);
+        System.out.printf("    over 16.67ms    %d / %d (%.2f%%)   |   GC: %d collections, %d ms total%n",
+                missed, workNs.length, 100.0 * missed / workNs.length, gcCount, gcTimeMs);
         System.out.printf("    wall %.1f s (target %.1f s)   [sink %.0f]%n%n",
                 wallNs / 1e9, workNs.length * FRAME_BUDGET_NS / 1e9, sinkSum);
     }
