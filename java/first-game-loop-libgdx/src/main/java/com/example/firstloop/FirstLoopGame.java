@@ -1,6 +1,8 @@
 package com.example.firstloop;
 
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -13,6 +15,7 @@ public class FirstLoopGame extends ApplicationAdapter {
     private static final float WORLD_WIDTH = 320f;
     private static final float WORLD_HEIGHT = 240f;
     private static final float PLAYER_SIZE = 16f;
+    private static final float PLAYER_SPEED = 120f; // world units per second
 
     private ShapeRenderer shapes;
     private Viewport viewport;
@@ -33,7 +36,23 @@ public class FirstLoopGame extends ApplicationAdapter {
 
     @Override
     public void render() {
+        float dt = Gdx.graphics.getDeltaTime();
+
+        update(dt);
         draw();
+    }
+
+    private void update(float dt) {
+        float dx = 0f;
+        float dy = 0f;
+
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= 1f;
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += 1f;
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1f;
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1f;
+
+        x += dx * PLAYER_SPEED * dt;
+        y += dy * PLAYER_SPEED * dt;
     }
 
     private void draw() {
