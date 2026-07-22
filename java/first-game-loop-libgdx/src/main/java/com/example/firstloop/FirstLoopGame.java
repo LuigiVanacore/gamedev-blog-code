@@ -17,6 +17,8 @@ public class FirstLoopGame extends ApplicationAdapter {
     private static final float PLAYER_SIZE = 16f;
     private static final float PLAYER_SPEED = 120f; // world units per second
 
+    private static final float MAX_DELTA = 1f / 30f; // never simulate more than this
+
     private ShapeRenderer shapes;
     private Viewport viewport;
 
@@ -36,7 +38,9 @@ public class FirstLoopGame extends ApplicationAdapter {
 
     @Override
     public void render() {
-        float dt = Gdx.graphics.getDeltaTime();
+        // LibGDX gives you the real elapsed time. Clamp it, or a single long
+        // frame teleports the player through the level.
+        float dt = Math.min(Gdx.graphics.getDeltaTime(), MAX_DELTA);
 
         update(dt);
         draw();
