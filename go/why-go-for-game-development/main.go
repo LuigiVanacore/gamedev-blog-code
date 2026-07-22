@@ -17,6 +17,8 @@ type Velocity struct{ X, Y float64 }
 var (
 	positions  []Position
 	velocities []Velocity
+	sinkBytes  []byte
+	sinkSlice  []*Position
 )
 
 func simulateWork() {
@@ -26,7 +28,7 @@ func simulateWork() {
 	}
 }
 
-func runScenario(name string) {
+func runScenario(name string, garbagePerFrame int) {
 	positions = make([]Position, entities)
 	velocities = make([]Velocity, entities)
 	for i := range positions {
@@ -37,17 +39,46 @@ func runScenario(name string) {
 	wallStart := time.Now()
 	for f := 0; f < frames; f++ {
 		simulateWork()
+
+		if garbagePerFrame > 0 {
+			b := make([]byte, garbagePerFrame)
+			b[0] = byte(f)
+			sinkBytes = b
+
+			// Pointer-rich garbage is the expensive kind: the collector has to
+			// trace every one of these.
+			ptrs := make([]*Position, garbagePerFrame/256)
+			for i := range ptrs {
+				ptrs[i] = &Position{X: float64(i), Y: float64(f)}
+			}
+			sinkSlice = ptrs
+		}
 	}
 	wall := time.Since(wallStart)
 
-	fmt.Printf("%s\n", name)
+	fmt.Printf("%s — garbage/frame ≈ %s\n", name, humanBytes(garbagePerFrame))
 	fmt.Printf("    wall time for %d frames : %v  (%.3f ms/frame average)\n",
 		frames, wall.Round(time.Millisecond), float64(wall.Microseconds())/float64(frames)/1000)
 	fmt.Println()
 }
 
+func humanBytes(n int) string {
+	switch {
+	case n == 0:
+		return "nothing"
+	case n < 1024:
+		return fmt.Sprintf("%d B", n)
+	case n < 1024*1024:
+		return fmt.Sprintf("%d KB", n/1024)
+	default:
+		return fmt.Sprintf("%d MB", n/(1024*1024))
+	}
+}
+
 func main() {
 	fmt.Printf("Go %s  %s/%s  %d CPUs\n\n", runtime.Version(), runtime.GOOS, runtime.GOARCH, runtime.NumCPU())
 
-	runScenario("no per-frame allocation")
+	runScenario("A. no per-frame allocation", 0)
+	runScenario("B. light per-frame garbage", 64*1024)
+	runScenario("C. heavy per-frame garbage", 1024*1024)
 }
