@@ -55,8 +55,18 @@ public class FirstLoopGame extends ApplicationAdapter {
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= 1f;
         if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) dy += 1f;
 
+        // Normalise so diagonal movement isn't 1.41x faster.
+        if (dx != 0f && dy != 0f) {
+            final float invSqrt2 = 0.70710678f;
+            dx *= invSqrt2;
+            dy *= invSqrt2;
+        }
+
         x += dx * PLAYER_SPEED * dt;
         y += dy * PLAYER_SPEED * dt;
+
+        x = clamp(x, 0f, WORLD_WIDTH - PLAYER_SIZE);
+        y = clamp(y, 0f, WORLD_HEIGHT - PLAYER_SIZE);
     }
 
     private void draw() {
@@ -69,6 +79,12 @@ public class FirstLoopGame extends ApplicationAdapter {
         shapes.setColor(new Color(0.604f, 0.549f, 1f, 1f));
         shapes.rect(x, y, PLAYER_SIZE, PLAYER_SIZE);
         shapes.end();
+    }
+
+    private static float clamp(float v, float lo, float hi) {
+        if (v < lo) return lo;
+        if (v > hi) return hi;
+        return v;
     }
 
     @Override
