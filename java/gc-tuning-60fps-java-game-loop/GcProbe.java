@@ -21,6 +21,7 @@ public class GcProbe {
 
     static final int ENTITIES = 20_000;
     static final int FRAMES = 1_200;        // 20 seconds at 60 FPS
+    static final int WARMUP_FRAMES = 600;   // let C2 compile the hot path
     static final long FRAME_BUDGET_NS = 16_667_000L;
 
     // Struct of arrays: one flat array for each field.
@@ -42,6 +43,10 @@ public class GcProbe {
             posY[i] = i;
             velX[i] = 1f;
             velY[i] = 0.5f;
+        }
+
+        for (int f = 0; f < WARMUP_FRAMES; f++) {
+            frame(f, garbageKB);
         }
 
         long gcCountBefore = totalGcCount();
