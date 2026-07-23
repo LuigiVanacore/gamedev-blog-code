@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"runtime"
+	"runtime/metrics"
 	"time"
 )
 
@@ -28,6 +29,57 @@ func simulateWork() {
 	}
 }
 
+// pauseHistogram returns cumulative (bucketUpperSeconds -> count) for GC
+// stop-the-world pauses. Go's buckets are coarse at the top end, so we report
+// ranges rather than pretending to know an exact percentile.
+func pauseHistogram() *metrics.Float64Histogram {
+	s := []metrics.Sample{{Name: "/gc/pauses:seconds"}}
+	metrics.Read(s)
+	return s[0].Value.Float64Histogram()
+}
+
+func diffCounts(before, after *metrics.Float64Histogram) []uint64 {
+	out := make([]uint64, len(after.Counts))
+	for i := range after.Counts {
+		out[i] = after.Counts[i] - before.Counts[i]
+	}
+	return out
+}
+
+// summarize prints how many pauses landed in each populated bucket range.
+func summarize(h *metrics.Float64Histogram, counts []uint64) (total uint64) {
+	type row struct {
+		lo, hi float64
+		n      uint64
+	}
+	var rows []row
+	for i, n := range counts {
+		if n == 0 {
+			continue
+		}
+		rows = append(rows, row{h.Buckets[i], h.Buckets[i+1], n})
+		total += n
+	}
+	for _, r := range rows {
+		fmt.Printf("      %9s – %-9s  %6d pauses  (%5.1f%%)\n",
+			fmtDur(r.lo), fmtDur(r.hi), r.n, 100*float64(r.n)/float64(total))
+	}
+	return total
+}
+
+func fmtDur(seconds float64) string {
+	switch {
+	case seconds <= 0:
+		return "0"
+	case seconds < 1e-6:
+		return fmt.Sprintf("%.0fns", seconds*1e9)
+	case seconds < 1e-3:
+		return fmt.Sprintf("%.1fµs", seconds*1e6)
+	default:
+		return fmt.Sprintf("%.2fms", seconds*1e3)
+	}
+}
+
 func runScenario(name string, garbagePerFrame int) {
 	positions = make([]Position, entities)
 	velocities = make([]Velocity, entities)
@@ -37,6 +89,7 @@ func runScenario(name string, garbagePerFrame int) {
 	}
 
 	runtime.GC()
+	histBefore := pauseHistogram()
 	var msBefore runtime.MemStats
 	runtime.ReadMemStats(&msBefore)
 
@@ -62,6 +115,7 @@ func runScenario(name string, garbagePerFrame int) {
 
 	var msAfter runtime.MemStats
 	runtime.ReadMemStats(&msAfter)
+	histAfter := pauseHistogram()
 
 	allocated := msAfter.TotalAlloc - msBefore.TotalAlloc
 	cycles := msAfter.NumGC - msBefore.NumGC
@@ -72,7 +126,10 @@ func runScenario(name string, garbagePerFrame int) {
 	fmt.Printf("    total allocated         : %.1f MB  (%.1f KB/frame)\n",
 		float64(allocated)/(1024*1024), float64(allocated)/float64(frames)/1024)
 	fmt.Printf("    GC cycles               : %d\n", cycles)
-	fmt.Printf("    GC CPU fraction         : %.3f%% of total CPU time\n\n", msAfter.GCCPUFraction*100)
+	fmt.Printf("    GC CPU fraction         : %.3f%% of total CPU time\n", msAfter.GCCPUFraction*100)
+	fmt.Printf("    stop-the-world pauses   :\n")
+	total := summarize(histAfter, diffCounts(histBefore, histAfter))
+	fmt.Printf("      total                  %6d pauses over %d GC cycles\n\n", total, cycles)
 }
 
 func humanBytes(n int) string {
