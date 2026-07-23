@@ -36,6 +36,10 @@ func runScenario(name string, garbagePerFrame int) {
 		velocities[i] = Velocity{X: 1, Y: 0.5}
 	}
 
+	runtime.GC()
+	var msBefore runtime.MemStats
+	runtime.ReadMemStats(&msBefore)
+
 	wallStart := time.Now()
 	for f := 0; f < frames; f++ {
 		simulateWork()
@@ -56,10 +60,19 @@ func runScenario(name string, garbagePerFrame int) {
 	}
 	wall := time.Since(wallStart)
 
+	var msAfter runtime.MemStats
+	runtime.ReadMemStats(&msAfter)
+
+	allocated := msAfter.TotalAlloc - msBefore.TotalAlloc
+	cycles := msAfter.NumGC - msBefore.NumGC
+
 	fmt.Printf("%s — garbage/frame ≈ %s\n", name, humanBytes(garbagePerFrame))
 	fmt.Printf("    wall time for %d frames : %v  (%.3f ms/frame average)\n",
 		frames, wall.Round(time.Millisecond), float64(wall.Microseconds())/float64(frames)/1000)
-	fmt.Println()
+	fmt.Printf("    total allocated         : %.1f MB  (%.1f KB/frame)\n",
+		float64(allocated)/(1024*1024), float64(allocated)/float64(frames)/1024)
+	fmt.Printf("    GC cycles               : %d\n", cycles)
+	fmt.Printf("    GC CPU fraction         : %.3f%% of total CPU time\n\n", msAfter.GCCPUFraction*100)
 }
 
 func humanBytes(n int) string {
