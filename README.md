@@ -4,6 +4,12 @@ The code behind the articles on [luigivanacore.com](https://luigivanacore.com/):
 each article, with the same path as its address. Every folder works on its own and has a README
 with the commands to run it.
 
+## Go
+
+| Folder | Article | What is inside |
+| --- | --- | --- |
+| [`why-go-for-game-development`](go/why-go-for-game-development/) | [Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
+
 ## Java
 
 | Folder | Article | What is inside |
