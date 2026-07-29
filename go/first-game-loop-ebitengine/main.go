@@ -5,21 +5,53 @@ import (
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 const (
 	screenWidth  = 320
 	screenHeight = 240
+	playerSize   = 16
+	playerSpeed  = 120.0 // pixels per second
 )
 
-type Game struct{}
+type Game struct {
+	x, y float64
+}
 
 func (g *Game) Update() error {
+	dt := 1.0 / float64(ebiten.TPS())
+
+	var dx, dy float64
+	if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) || ebiten.IsKeyPressed(ebiten.KeyA) {
+		dx -= 1
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyArrowRight) || ebiten.IsKeyPressed(ebiten.KeyD) {
+		dx += 1
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyArrowUp) || ebiten.IsKeyPressed(ebiten.KeyW) {
+		dy -= 1
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyArrowDown) || ebiten.IsKeyPressed(ebiten.KeyS) {
+		dy += 1
+	}
+
+	g.x += dx * playerSpeed * dt
+	g.y += dy * playerSpeed * dt
+
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0x12, 0x13, 0x17, 0xff})
+
+	vector.FillRect(
+		screen,
+		float32(g.x), float32(g.y),
+		playerSize, playerSize,
+		color.RGBA{0x9a, 0x8c, 0xff, 0xff},
+		false,
+	)
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
@@ -27,7 +59,10 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 }
 
 func main() {
-	game := &Game{}
+	game := &Game{
+		x: screenWidth/2 - playerSize/2,
+		y: screenHeight/2 - playerSize/2,
+	}
 
 	ebiten.SetWindowSize(screenWidth*3, screenHeight*3)
 	ebiten.SetWindowTitle("First game loop")
