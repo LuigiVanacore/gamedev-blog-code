@@ -36,6 +36,13 @@ func (g *Game) Update() error {
 		dy += 1
 	}
 
+	// Normalise so diagonal movement isn't 1.41x faster.
+	if dx != 0 && dy != 0 {
+		const invSqrt2 = 0.7071067811865476
+		dx *= invSqrt2
+		dy *= invSqrt2
+	}
+
 	g.x += dx * playerSpeed * dt
 	g.y += dy * playerSpeed * dt
 
