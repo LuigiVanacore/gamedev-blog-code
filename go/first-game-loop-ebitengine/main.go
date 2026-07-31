@@ -46,6 +46,9 @@ func (g *Game) Update() error {
 	g.x += dx * playerSpeed * dt
 	g.y += dy * playerSpeed * dt
 
+	g.x = clamp(g.x, 0, screenWidth-playerSize)
+	g.y = clamp(g.y, 0, screenHeight-playerSize)
+
 	return nil
 }
 
@@ -63,6 +66,16 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return screenWidth, screenHeight
+}
+
+func clamp(v, lo, hi float64) float64 {
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
 }
 
 func main() {
