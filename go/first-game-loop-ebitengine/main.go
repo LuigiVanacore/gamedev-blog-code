@@ -1,10 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"image/color"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
@@ -16,7 +18,8 @@ const (
 )
 
 type Game struct {
-	x, y float64
+	x, y      float64
+	showDebug bool
 }
 
 func (g *Game) Update() error {
@@ -62,6 +65,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		color.RGBA{0x9a, 0x8c, 0xff, 0xff},
 		false,
 	)
+
+	if g.showDebug {
+		ebitenutil.DebugPrint(screen, fmt.Sprintf(
+			"TPS %.1f  FPS %.1f", ebiten.ActualTPS(), ebiten.ActualFPS()))
+	}
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
@@ -80,8 +88,9 @@ func clamp(v, lo, hi float64) float64 {
 
 func main() {
 	game := &Game{
-		x: screenWidth/2 - playerSize/2,
-		y: screenHeight/2 - playerSize/2,
+		x:         screenWidth/2 - playerSize/2,
+		y:         screenHeight/2 - playerSize/2,
+		showDebug: true,
 	}
 
 	ebiten.SetWindowSize(screenWidth*3, screenHeight*3)
