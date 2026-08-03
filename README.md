@@ -9,6 +9,7 @@ with the commands to run it.
 | Folder | Article | What is inside |
 | --- | --- | --- |
 | [`why-go-for-game-development`](go/why-go-for-game-development/) | [Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
+| [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player and a fixed timestep |
 
 ## Java
 
