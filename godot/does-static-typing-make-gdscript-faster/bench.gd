@@ -1,0 +1,94 @@
+extends SceneTree
+##
+## GDScript microbenchmarks. Run headless:
+##   godot --headless --path . --script res://bench.gd
+##
+## Reports the BEST of N repetitions for each case. Best-of is the right
+## statistic here: it filters scheduler noise, and we are comparing the cost of
+## the code itself, not the machine's background load.
+##
+
+const REPS := 9
+const MATH_ITERS := 2_000_000
+
+
+var sink: float = 0.0
+
+
+func _initialize() -> void:
+	var v := Engine.get_version_info()
+	print("Godot %s | %s" % [v.string, OS.get_name()])
+	print("CPU: %s (%d threads)" % [OS.get_processor_name(), OS.get_processor_count()])
+	print("")
+
+
+	_section("1. Static typing — arithmetic loop (%s iterations)" % _thousands(MATH_ITERS))
+	_measure("untyped variables", func(): _math_untyped())
+	_measure("typed variables", func(): _math_typed())
+
+	print("")
+	print("[sink %f]" % sink)
+	quit()
+
+
+# ── 1. arithmetic ────────────────────────────────────────────
+
+func _math_untyped() -> void:
+	var acc = 0.0
+	var i = 0
+	while i < MATH_ITERS:
+		acc += i * 0.5
+		i += 1
+	sink = acc
+
+
+func _math_typed() -> void:
+	var acc: float = 0.0
+	var i: int = 0
+	while i < MATH_ITERS:
+		acc += i * 0.5
+		i += 1
+	sink = acc
+
+
+# ── harness ──────────────────────────────────────────────────
+
+var _section_first: float = 0.0
+
+
+func _section(title: String) -> void:
+	print(title)
+	_section_first = 0.0
+
+
+func _measure(label: String, fn: Callable) -> void:
+	fn.call() # warmup
+
+	var best: int = 1 << 60
+	for r in REPS:
+		var t0: int = Time.get_ticks_usec()
+		fn.call()
+		var dt: int = Time.get_ticks_usec() - t0
+		if dt < best:
+			best = dt
+
+	var ms: float = best / 1000.0
+	if _section_first == 0.0:
+		_section_first = ms
+		print("    %-28s %9.3f ms   (baseline)" % [label, ms])
+	else:
+		var ratio: float = _section_first / ms
+		var tag: String = "%.2fx faster" % ratio if ratio >= 1.0 else "%.2fx slower" % (1.0 / ratio)
+		print("    %-28s %9.3f ms   %s" % [label, ms, tag])
+
+
+func _thousands(n: int) -> String:
+	var s := str(n)
+	var out := ""
+	var c := 0
+	for i in range(s.length() - 1, -1, -1):
+		out = s[i] + out
+		c += 1
+		if c % 3 == 0 and i > 0:
+			out = "," + out
+	return out
