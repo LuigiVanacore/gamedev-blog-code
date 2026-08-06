@@ -10,6 +10,7 @@ extends SceneTree
 
 const REPS := 9
 const MATH_ITERS := 2_000_000
+const CALL_ITERS := 1_000_000
 
 
 var sink: float = 0.0
@@ -25,6 +26,10 @@ func _initialize() -> void:
 	_section("1. Static typing — arithmetic loop (%s iterations)" % _thousands(MATH_ITERS))
 	_measure("untyped variables", func(): _math_untyped())
 	_measure("typed variables", func(): _math_typed())
+
+	_section("2. Static typing — function calls (%s calls)" % _thousands(CALL_ITERS))
+	_measure("untyped signature", func(): _calls_untyped())
+	_measure("typed signature", func(): _calls_typed())
 
 	print("")
 	print("[sink %f]" % sink)
@@ -47,6 +52,34 @@ func _math_typed() -> void:
 	var i: int = 0
 	while i < MATH_ITERS:
 		acc += i * 0.5
+		i += 1
+	sink = acc
+
+
+# ── 2. function call overhead ────────────────────────────────
+
+func _add_untyped(a, b):
+	return a + b
+
+
+func _add_typed(a: float, b: float) -> float:
+	return a + b
+
+
+func _calls_untyped() -> void:
+	var acc = 0.0
+	var i = 0
+	while i < CALL_ITERS:
+		acc = _add_untyped(acc, 1.0)
+		i += 1
+	sink = acc
+
+
+func _calls_typed() -> void:
+	var acc: float = 0.0
+	var i: int = 0
+	while i < CALL_ITERS:
+		acc = _add_typed(acc, 1.0)
 		i += 1
 	sink = acc
 
