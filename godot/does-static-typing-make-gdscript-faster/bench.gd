@@ -10,10 +10,15 @@ extends SceneTree
 
 const REPS := 9
 const MATH_ITERS := 2_000_000
+const ARRAY_SIZE := 1_000_000
 const CALL_ITERS := 1_000_000
 
 
 var sink: float = 0.0
+
+var arr_untyped: Array = []
+var arr_typed: Array[float] = []
+var arr_packed: PackedFloat32Array = PackedFloat32Array()
 
 
 func _initialize() -> void:
@@ -22,6 +27,7 @@ func _initialize() -> void:
 	print("CPU: %s (%d threads)" % [OS.get_processor_name(), OS.get_processor_count()])
 	print("")
 
+	_setup_arrays()
 
 	_section("1. Static typing — arithmetic loop (%s iterations)" % _thousands(MATH_ITERS))
 	_measure("untyped variables", func(): _math_untyped())
@@ -30,6 +36,11 @@ func _initialize() -> void:
 	_section("2. Static typing — function calls (%s calls)" % _thousands(CALL_ITERS))
 	_measure("untyped signature", func(): _calls_untyped())
 	_measure("typed signature", func(): _calls_typed())
+
+	_section("3. Array iteration (%s elements)" % _thousands(ARRAY_SIZE))
+	_measure("Array (untyped)", func(): _sum_untyped())
+	_measure("Array[float] (typed)", func(): _sum_typed())
+	_measure("PackedFloat32Array", func(): _sum_packed())
 
 	print("")
 	print("[sink %f]" % sink)
@@ -80,6 +91,51 @@ func _calls_typed() -> void:
 	var i: int = 0
 	while i < CALL_ITERS:
 		acc = _add_typed(acc, 1.0)
+		i += 1
+	sink = acc
+
+
+# ── 3. arrays ────────────────────────────────────────────────
+
+func _setup_arrays() -> void:
+	arr_untyped.resize(ARRAY_SIZE)
+	arr_typed.resize(ARRAY_SIZE)
+	arr_packed.resize(ARRAY_SIZE)
+	for i in ARRAY_SIZE:
+		arr_untyped[i] = float(i)
+		arr_typed[i] = float(i)
+		arr_packed[i] = float(i)
+
+
+func _sum_untyped() -> void:
+	var acc = 0.0
+	var a = arr_untyped
+	var n = a.size()
+	var i = 0
+	while i < n:
+		acc += a[i]
+		i += 1
+	sink = acc
+
+
+func _sum_typed() -> void:
+	var acc: float = 0.0
+	var a: Array[float] = arr_typed
+	var n: int = a.size()
+	var i: int = 0
+	while i < n:
+		acc += a[i]
+		i += 1
+	sink = acc
+
+
+func _sum_packed() -> void:
+	var acc: float = 0.0
+	var a: PackedFloat32Array = arr_packed
+	var n: int = a.size()
+	var i: int = 0
+	while i < n:
+		acc += a[i]
 		i += 1
 	sink = acc
 
