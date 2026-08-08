@@ -13,8 +13,10 @@ const MATH_ITERS := 2_000_000
 const ARRAY_SIZE := 1_000_000
 const CALL_ITERS := 1_000_000
 
+signal ping(value: int)
 
 var sink: float = 0.0
+var sink_int: int = 0
 
 var arr_untyped: Array = []
 var arr_typed: Array[float] = []
@@ -42,8 +44,14 @@ func _initialize() -> void:
 	_measure("Array[float] (typed)", func(): _sum_typed())
 	_measure("PackedFloat32Array", func(): _sum_packed())
 
+	_section("4. Dispatch (%s invocations)" % _thousands(CALL_ITERS))
+	_measure("direct method call", func(): _dispatch_direct())
+	_measure("Callable.call()", func(): _dispatch_callable())
+	_measure("signal emit, 1 listener", func(): _dispatch_signal())
+	_measure("signal emit, 3 listeners", func(): _dispatch_signal_3())
+
 	print("")
-	print("[sink %f]" % sink)
+	print("[sink %f %d]" % [sink, sink_int])
 	quit()
 
 
@@ -138,6 +146,65 @@ func _sum_packed() -> void:
 		acc += a[i]
 		i += 1
 	sink = acc
+
+
+# ── 4. dispatch ──────────────────────────────────────────────
+
+func _on_ping(value: int) -> void:
+	sink_int += value
+
+
+func _on_ping_b(value: int) -> void:
+	sink_int += value
+
+
+func _on_ping_c(value: int) -> void:
+	sink_int += value
+
+
+func _dispatch_direct() -> void:
+	var i: int = 0
+	while i < CALL_ITERS:
+		_on_ping(1)
+		i += 1
+
+
+func _dispatch_callable() -> void:
+	var c: Callable = _on_ping
+	var i: int = 0
+	while i < CALL_ITERS:
+		c.call(1)
+		i += 1
+
+
+func _dispatch_signal() -> void:
+	if not ping.is_connected(_on_ping):
+		ping.connect(_on_ping)
+	_disconnect_extra()
+	var i: int = 0
+	while i < CALL_ITERS:
+		ping.emit(1)
+		i += 1
+
+
+func _dispatch_signal_3() -> void:
+	if not ping.is_connected(_on_ping):
+		ping.connect(_on_ping)
+	if not ping.is_connected(_on_ping_b):
+		ping.connect(_on_ping_b)
+	if not ping.is_connected(_on_ping_c):
+		ping.connect(_on_ping_c)
+	var i: int = 0
+	while i < CALL_ITERS:
+		ping.emit(1)
+		i += 1
+
+
+func _disconnect_extra() -> void:
+	if ping.is_connected(_on_ping_b):
+		ping.disconnect(_on_ping_b)
+	if ping.is_connected(_on_ping_c):
+		ping.disconnect(_on_ping_c)
 
 
 # ── harness ──────────────────────────────────────────────────
