@@ -22,6 +22,8 @@ var arr_untyped: Array = []
 var arr_typed: Array[float] = []
 var arr_packed: PackedFloat32Array = PackedFloat32Array()
 
+var probe_node: Node = null
+
 
 func _initialize() -> void:
 	var v := Engine.get_version_info()
@@ -30,6 +32,7 @@ func _initialize() -> void:
 	print("")
 
 	_setup_arrays()
+	_setup_nodes()
 
 	_section("1. Static typing — arithmetic loop (%s iterations)" % _thousands(MATH_ITERS))
 	_measure("untyped variables", func(): _math_untyped())
@@ -49,6 +52,11 @@ func _initialize() -> void:
 	_measure("Callable.call()", func(): _dispatch_callable())
 	_measure("signal emit, 1 listener", func(): _dispatch_signal())
 	_measure("signal emit, 3 listeners", func(): _dispatch_signal_3())
+
+	_section("5. Node access (%s lookups)" % _thousands(CALL_ITERS))
+	_measure("cached reference", func(): _node_cached())
+	_measure("get_node(^\"Probe\")", func(): _node_get_node())
+	_measure("get_node(\"Probe\") string", func(): _node_get_node_string())
 
 	print("")
 	print("[sink %f %d]" % [sink, sink_int])
@@ -205,6 +213,36 @@ func _disconnect_extra() -> void:
 		ping.disconnect(_on_ping_b)
 	if ping.is_connected(_on_ping_c):
 		ping.disconnect(_on_ping_c)
+
+
+# ── 5. node access ───────────────────────────────────────────
+
+func _setup_nodes() -> void:
+	probe_node = Node.new()
+	probe_node.name = "Probe"
+	root.add_child(probe_node)
+
+
+func _node_cached() -> void:
+	var n: Node = probe_node
+	var i: int = 0
+	while i < CALL_ITERS:
+		sink_int += n.get_instance_id() & 1
+		i += 1
+
+
+func _node_get_node() -> void:
+	var i: int = 0
+	while i < CALL_ITERS:
+		sink_int += root.get_node(^"Probe").get_instance_id() & 1
+		i += 1
+
+
+func _node_get_node_string() -> void:
+	var i: int = 0
+	while i < CALL_ITERS:
+		sink_int += root.get_node("Probe").get_instance_id() & 1
+		i += 1
 
 
 # ── harness ──────────────────────────────────────────────────
