@@ -11,6 +11,12 @@ with the commands to run it.
 | [`why-go-for-game-development`](go/why-go-for-game-development/) | [Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
 | [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player and a fixed timestep |
 
+## Godot 4
+
+| Folder | Article | What is inside |
+| --- | --- | --- |
+| [`does-static-typing-make-gdscript-faster`](godot/does-static-typing-make-gdscript-faster/) | [Does Static Typing Make GDScript Faster? I Measured It](https://luigivanacore.com/godot/does-static-typing-make-gdscript-faster/) | GDScript benchmarks: types, arrays, signals, nodes |
+
 ## Java
 
 | Folder | Article | What is inside |
