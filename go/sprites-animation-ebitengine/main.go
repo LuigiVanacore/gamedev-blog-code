@@ -19,8 +19,9 @@ const (
 var heroPNG []byte
 
 type Game struct {
-	x, y float64 // the middle of the feet
-	hero *ebiten.Image
+	x, y       float64 // the middle of the feet
+	idle, walk *Animation
+	animator   Animator
 }
 
 func NewGame() (*Game, error) {
@@ -31,7 +32,8 @@ func NewGame() (*Game, error) {
 	return &Game{
 		x:    screenWidth / 2,
 		y:    screenHeight / 2,
-		hero: cutRow(sheet, 0, 1, frameSize)[0],
+		idle: &Animation{Frames: cutRow(sheet, 0, 2, frameSize), FrameTime: 0.5},
+		walk: &Animation{Frames: cutRow(sheet, 1, 4, frameSize), FrameTime: 0.12},
 	}, nil
 }
 
@@ -42,12 +44,18 @@ func (g *Game) Update() error {
 	g.x += dx * playerSpeed * dt
 	g.y += dy * playerSpeed * dt
 
+	if dx != 0 || dy != 0 {
+		g.animator.Play(g.walk)
+	} else {
+		g.animator.Play(g.idle)
+	}
+	g.animator.Update(dt)
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0x12, 0x13, 0x17, 0xff})
-	drawSprite(screen, g.hero, g.x, g.y)
+	drawSprite(screen, g.animator.Frame(), g.x, g.y)
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
