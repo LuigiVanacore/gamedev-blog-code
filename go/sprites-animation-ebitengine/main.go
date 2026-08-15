@@ -20,6 +20,7 @@ var heroPNG []byte
 
 type Game struct {
 	x, y       float64 // the middle of the feet
+	faceLeft   bool
 	idle, walk *Animation
 	animator   Animator
 }
@@ -44,6 +45,9 @@ func (g *Game) Update() error {
 	g.x += dx * playerSpeed * dt
 	g.y += dy * playerSpeed * dt
 
+	if dx != 0 {
+		g.faceLeft = dx < 0
+	}
 	if dx != 0 || dy != 0 {
 		g.animator.Play(g.walk)
 	} else {
@@ -55,7 +59,7 @@ func (g *Game) Update() error {
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0x12, 0x13, 0x17, 0xff})
-	drawSprite(screen, g.animator.Frame(), g.x, g.y)
+	drawSprite(screen, g.animator.Frame(), g.x, g.y, g.faceLeft)
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {

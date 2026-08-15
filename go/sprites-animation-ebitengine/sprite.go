@@ -59,17 +59,20 @@ func (a *Animator) Frame() *ebiten.Image {
 }
 
 // spriteGeoM places a sprite so that the middle of its feet is at (x, y).
-func spriteGeoM(img *ebiten.Image, x, y float64) ebiten.GeoM {
+func spriteGeoM(img *ebiten.Image, x, y float64, faceLeft bool) ebiten.GeoM {
 	size := img.Bounds().Size()
 
 	var m ebiten.GeoM
 	m.Translate(-float64(size.X)/2, -float64(size.Y))
+	if faceLeft {
+		m.Scale(-1, 1)
+	}
 	m.Translate(x, y)
 	return m
 }
 
-func drawSprite(screen, img *ebiten.Image, x, y float64) {
+func drawSprite(screen, img *ebiten.Image, x, y float64, faceLeft bool) {
 	op := &ebiten.DrawImageOptions{}
-	op.GeoM = spriteGeoM(img, x, y)
+	op.GeoM = spriteGeoM(img, x, y, faceLeft)
 	screen.DrawImage(img, op)
 }
