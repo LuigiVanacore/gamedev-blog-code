@@ -6,6 +6,7 @@ extends Node
 
 signal health_changed(current: int, maximum: int)
 signal hit(amount: int)
+signal level_loaded
 
 var failures := 0
 var health := 100
@@ -17,6 +18,8 @@ func _ready() -> void:
 	_check_types()
 	_check_same_method_twice()
 	_check_lambda_twice()
+	_check_one_shot()
+	_check_freed_listener()
 	print("%d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -50,11 +53,33 @@ func _check_lambda_twice() -> void:
 	_expect(hit.get_connections().size() == 2, "get_connections() shows two listeners")
 
 
+func _check_one_shot() -> void:
+	print("CONNECT_ONE_SHOT")
+	calls = 0
+	level_loaded.connect(_on_level_loaded, CONNECT_ONE_SHOT)
+	level_loaded.emit()
+	level_loaded.emit()
+	_expect(calls == 1, "the handler runs for the first emit only")
+	_expect(level_loaded.get_connections().is_empty(), "and the connection is gone")
+
+
+func _check_freed_listener() -> void:
+	print("A listener that is freed")
+	var listener := Node.new()
+	level_loaded.connect(listener.queue_free)
+	listener.free()
+	_expect(level_loaded.get_connections().is_empty(), "its methods are disconnected")
+
+
 func _on_wrong_type(_current: String, _maximum: int) -> void:
 	calls += 1
 
 
 func _on_health_changed(_current: int, _maximum: int) -> void:
+	calls += 1
+
+
+func _on_level_loaded() -> void:
 	calls += 1
 
 
