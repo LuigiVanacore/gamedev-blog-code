@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -57,5 +58,39 @@ func TestPlayRestartsOnlyOnChange(t *testing.T) {
 	a.Play(idle)
 	if a.elapsed != 0 {
 		t.Fatal("a new animation must start from its first frame")
+	}
+}
+
+func TestSubImageKeepsTheCoordinatesOfTheSheet(t *testing.T) {
+	sheet := ebiten.NewImage(64, 32)
+	cell := image.Rect(16, 16, 32, 32)
+	frame := sheet.SubImage(cell).(*ebiten.Image)
+	if frame.Bounds() != cell {
+		t.Fatalf("bounds %v", frame.Bounds())
+	}
+	if again := sheet.SubImage(cell); again != frame {
+		t.Fatal("cutting the same rectangle twice gives two images")
+	}
+	if n := testing.AllocsPerRun(100, func() { sheet.SubImage(cell) }); n != 0 {
+		t.Fatalf("%v allocations", n)
+	}
+}
+
+func TestFlipKeepsTheSpriteInPlace(t *testing.T) {
+	img := ebiten.NewImage(16, 16)
+	for _, left := range []bool{false, true} {
+		m := spriteGeoM(img, 100, 50, left)
+		x, y := m.Apply(8, 16) // the middle of the feet
+		if x != 100 || y != 50 {
+			t.Fatalf("faceLeft=%v: feet at %v, %v", left, x, y)
+		}
+	}
+	var wrong ebiten.GeoM
+	wrong.Scale(-1, 1)
+	wrong.Translate(100, 50)
+	x0, _ := wrong.Apply(0, 0)
+	x1, _ := wrong.Apply(16, 0)
+	if x0 != 100 || x1 != 84 {
+		t.Fatalf("flip without a pivot covers %v to %v", x1, x0)
 	}
 }
