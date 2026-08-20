@@ -11,6 +11,7 @@ signal level_loaded
 var failures := 0
 var health := 100
 var calls := 0
+var order: Array[String] = []
 
 
 func _ready() -> void:
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_check_lambda_twice()
 	_check_one_shot()
 	_check_freed_listener()
+	_check_order()
 	print("%d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -69,6 +71,14 @@ func _check_freed_listener() -> void:
 	level_loaded.connect(listener.queue_free)
 	listener.free()
 	_expect(level_loaded.get_connections().is_empty(), "its methods are disconnected")
+
+
+func _check_order() -> void:
+	print("Order of the listeners")
+	for label: String in ["first", "second", "third"]:
+		level_loaded.connect(func() -> void: order.append(label))
+	level_loaded.emit()
+	_expect(order == ["first", "second", "third"], "they run in the order of connection")
 
 
 func _on_wrong_type(_current: String, _maximum: int) -> void:
