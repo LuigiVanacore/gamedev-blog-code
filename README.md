@@ -17,6 +17,7 @@ with the commands to run it.
 | Folder | Article | What is inside |
 | --- | --- | --- |
 | [`does-static-typing-make-gdscript-faster`](godot/does-static-typing-make-gdscript-faster/) | [Does Static Typing Make GDScript Faster? I Measured It](https://luigivanacore.com/godot/does-static-typing-make-gdscript-faster/) | GDScript benchmarks: types, arrays, signals, nodes |
+| [`signals-vs-direct-calls-godot-4`](godot/signals-vs-direct-calls-godot-4/) | [Signals vs Direct Calls in Godot 4: A Decision Rule](https://luigivanacore.com/godot/signals-vs-direct-calls-godot-4/) | what happens with double connections and wrong types |
 
 ## Java
 
