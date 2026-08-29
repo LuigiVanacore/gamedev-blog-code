@@ -2,7 +2,7 @@ class_name StateMachine
 extends Node
 ##
 ## Node-based finite state machine. Add State children, set initial_state,
-## and it calls update() on the current state in every frame.
+## and forward _process / _physics_process / _unhandled_input to it.
 ##
 
 
@@ -32,3 +32,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if current != null:
 		current.update(delta)
+
+
+func _physics_process(delta: float) -> void:
+	if current != null:
+		current.physics_update(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if current != null:
+		current.handle_input(event)
