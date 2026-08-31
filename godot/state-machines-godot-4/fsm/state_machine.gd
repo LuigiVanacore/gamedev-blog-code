@@ -5,6 +5,7 @@ extends Node
 ## and forward _process / _physics_process / _unhandled_input to it.
 ##
 
+signal state_changed(from: StringName, to: StringName)
 
 @export var initial_state: State
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 			var s := child as State
 			_states[StringName(s.name)] = s
 			s.owner_node = get_parent()
+			s.transitioned.connect(_on_state_transitioned)
 
 	var start: State = initial_state
 	if start == null and not _states.is_empty():
@@ -27,6 +29,26 @@ func _ready() -> void:
 	if start != null:
 		current = start
 		current.enter(&"")
+
+
+func transition_to(to: StringName) -> void:
+	if not _states.has(to):
+		push_error("StateMachine: no state named '%s'" % to)
+		return
+	if current != null and StringName(current.name) == to:
+		return
+
+	var from := StringName(current.name) if current != null else &""
+	if current != null:
+		current.exit()
+
+	current = _states[to]
+	current.enter(from)
+	state_changed.emit(from, to)
+
+
+func _on_state_transitioned(to: StringName) -> void:
+	transition_to(to)
 
 
 func _process(delta: float) -> void:

@@ -5,6 +5,8 @@ extends Node
 ## as a child of the StateMachine and can hold its own exported settings.
 ##
 
+## Emitted when this state decides the machine should move elsewhere.
+signal transitioned(to: StringName)
 
 ## The node this state acts on — usually the character. Injected by the machine.
 var owner_node: Node = null
