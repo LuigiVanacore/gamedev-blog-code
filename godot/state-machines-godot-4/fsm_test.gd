@@ -84,6 +84,9 @@ func _initialize() -> void:
 	if machine.current == null:
 		machine._ready()
 
+	machine.state_changed.connect(func(from: StringName, to: StringName) -> void:
+		player.log_event("  → state_changed %s -> %s" % [from if from != &"" else "(none)", to]))
+
 	# Drive six frames by hand.
 	for i in 6:
 		machine._process(0.016)
@@ -97,6 +100,16 @@ func _initialize() -> void:
 	_expect(player.events.any(func(e): return e.begins_with("Run.enter")), "reaches Run")
 	_expect(player.events.any(func(e): return e.begins_with("Jump.enter")), "reaches Jump")
 	_expect(_count_prefix(player.events, "Idle.enter") >= 2, "cycles back to Idle")
+
+	# enter/exit must balance for every state except the one currently active,
+	# which has entered but not yet exited.
+	var active := StringName(machine.current.name)
+	for s in ["Idle", "Run", "Jump"]:
+		var enters := _count_prefix(player.events, s + ".enter")
+		var exits := _count_prefix(player.events, s + ".exit")
+		var expected := enters - (1 if StringName(s) == active else 0)
+		_expect(exits == expected,
+				"%s balanced: %d enter / %d exit (active: %s)" % [s, enters, exits, active])
 
 	print("")
 	if failures == 0:
