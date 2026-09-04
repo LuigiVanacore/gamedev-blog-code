@@ -2,7 +2,6 @@ package main
 
 import (
 	_ "embed"
-	"image/color"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -18,11 +17,36 @@ const (
 //go:embed hero.png
 var heroPNG []byte
 
+//go:embed tiles.png
+var tilesPNG []byte
+
+// The tiles, in the order of the image.
+const (
+	grass = iota
+	tufts
+	flowers
+	path
+)
+
+// groundPattern is all the map there is: 8 by 8 cells that repeat forever.
+var groundPattern = [][]int{
+	{0, 0, 0, 1, 0, 0, 3, 0},
+	{0, 1, 0, 0, 0, 0, 3, 0},
+	{0, 0, 0, 0, 0, 0, 3, 3},
+	{0, 0, 0, 0, 1, 0, 0, 3},
+	{1, 0, 0, 0, 0, 0, 0, 3},
+	{0, 0, 0, 0, 0, 0, 3, 3},
+	{0, 0, 1, 0, 0, 0, 3, 0},
+	{0, 0, 0, 0, 0, 1, 3, 0},
+}
+
 type Game struct {
 	x, y       float64 // the middle of the feet
 	faceLeft   bool
 	idle, walk *Animation
 	animator   Animator
+	ground     *Tilemap
+	camera     Camera
 }
 
 func NewGame() (*Game, error) {
@@ -30,11 +54,17 @@ func NewGame() (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
+	tiles, err := loadImage(tilesPNG)
+	if err != nil {
+		return nil, err
+	}
 	return &Game{
-		x:    screenWidth / 2,
-		y:    screenHeight / 2,
-		idle: &Animation{Frames: cutRow(sheet, 0, 2, frameSize), FrameTime: 0.5},
-		walk: &Animation{Frames: cutRow(sheet, 1, 4, frameSize), FrameTime: 0.12},
+		x:      screenWidth / 2,
+		y:      screenHeight / 2,
+		ground: &Tilemap{tiles: cutRow(tiles, 0, 4, frameSize), tileSize: frameSize, pattern: groundPattern},
+		camera: Camera{Width: screenWidth, Height: screenHeight},
+		idle:   &Animation{Frames: cutRow(sheet, 0, 2, frameSize), FrameTime: 0.5},
+		walk:   &Animation{Frames: cutRow(sheet, 1, 4, frameSize), FrameTime: 0.12},
 	}, nil
 }
 
@@ -58,8 +88,9 @@ func (g *Game) Update() error {
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	screen.Fill(color.RGBA{0x12, 0x13, 0x17, 0xff})
-	drawSprite(screen, g.animator.Frame(), g.x, g.y, g.faceLeft)
+	g.ground.Draw(screen, &g.camera)
+	x, y := g.camera.ToScreen(g.x, g.y)
+	drawSprite(screen, g.animator.Frame(), x, y, g.faceLeft)
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
