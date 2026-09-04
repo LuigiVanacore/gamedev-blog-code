@@ -12,6 +12,8 @@ const (
 	screenHeight = 240
 	frameSize    = 16
 	playerSpeed  = 80.0 // pixels per second
+
+	cameraSharpness = 6.0
 )
 
 //go:embed hero.png
@@ -59,10 +61,8 @@ func NewGame() (*Game, error) {
 		return nil, err
 	}
 	return &Game{
-		x:      screenWidth / 2,
-		y:      screenHeight / 2,
 		ground: &Tilemap{tiles: cutRow(tiles, 0, 4, frameSize), tileSize: frameSize, pattern: groundPattern},
-		camera: Camera{Width: screenWidth, Height: screenHeight},
+		camera: Camera{X: -screenWidth / 2, Y: -screenHeight / 2, Width: screenWidth, Height: screenHeight},
 		idle:   &Animation{Frames: cutRow(sheet, 0, 2, frameSize), FrameTime: 0.5},
 		walk:   &Animation{Frames: cutRow(sheet, 1, 4, frameSize), FrameTime: 0.12},
 	}, nil
@@ -84,6 +84,7 @@ func (g *Game) Update() error {
 		g.animator.Play(g.idle)
 	}
 	g.animator.Update(dt)
+	g.camera.Follow(g.x, g.y, cameraSharpness, dt)
 	return nil
 }
 
