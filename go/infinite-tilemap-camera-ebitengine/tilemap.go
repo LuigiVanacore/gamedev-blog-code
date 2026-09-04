@@ -21,7 +21,18 @@ func wrap(v, n int) int {
 // tileAt returns the tile of a cell. Every cell exists, even the negative ones.
 func (m *Tilemap) tileAt(col, row int) int {
 	line := m.pattern[wrap(row, len(m.pattern))]
-	return line[wrap(col, len(line))]
+	tile := line[wrap(col, len(line))]
+	if tile == grass && cellHash(col, row)%19 == 0 {
+		return flowers
+	}
+	return tile
+}
+
+// cellHash gives a number that looks random but is always the same for a cell.
+func cellHash(col, row int) uint32 {
+	h := uint32(col)*374761393 + uint32(row)*668265263
+	h = (h ^ h>>13) * 1274126177
+	return h ^ h>>16
 }
 
 // visibleCells returns the first and the last cell seen from start to start+length.
