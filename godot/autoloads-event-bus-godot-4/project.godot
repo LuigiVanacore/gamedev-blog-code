@@ -1,0 +1,10 @@
+config_version=5
+
+[application]
+
+config/name="Autoload Examples"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+
+EventBus="*res://core/event_bus.gd"
