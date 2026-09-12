@@ -8,3 +8,4 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 EventBus="*res://core/event_bus.gd"
+GameClock="*res://core/game_clock.gd"
