@@ -3,6 +3,7 @@ config_version=5
 [application]
 
 config/name="Autoload Examples"
+run/main_scene="res://verify.tscn"
 config/features=PackedStringArray("4.7")
 
 [autoload]
