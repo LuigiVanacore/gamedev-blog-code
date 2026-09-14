@@ -10,3 +10,5 @@ config/features=PackedStringArray("4.7")
 
 EventBus="*res://core/event_bus.gd"
 GameClock="*res://core/game_clock.gd"
+First="*res://checks/first.gd"
+Second="*res://checks/second.gd"
