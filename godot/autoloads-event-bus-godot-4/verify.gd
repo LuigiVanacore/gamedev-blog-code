@@ -3,6 +3,8 @@ extends Node
 ##   godot --headless --path . --import
 ##   godot --headless --path .
 
+const Listener := preload("res://checks/listener.gd")
+const LISTENER_SCENE := preload("res://checks/listener.tscn")
 
 var failures := 0
 
@@ -11,6 +13,8 @@ func _ready() -> void:
 	print("Godot %s, autoload checks" % Engine.get_version_info().string)
 	_check_order()
 	_check_clock()
+	await _check_listeners()
+	await _check_state_survives()
 	print("%d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -33,6 +37,35 @@ func _check_clock() -> void:
 	GameClock.release(&"dialogue")
 	_expect(not GameClock.is_held(), "releasing twice is harmless")
 	GameClock.hold(&"no_game")
+
+
+## Three visits to the same map, then one notice.
+func _check_listeners() -> void:
+	for visit in 3:
+		var map := LISTENER_SCENE.instantiate()
+		add_child(map)
+		await get_tree().process_frame
+		map.queue_free()
+		await get_tree().process_frame
+	print("  connections left after 3 freed scenes: %d" % EventBus.notice_requested.get_connections().size())
+	EventBus.notice_requested.emit("Saved.")
+	print("  method %d, lambda %d, lambda using a member %d" % [
+			Listener.by_method, Listener.by_lambda, Listener.by_lambda_with_self])
+	_expect(Listener.by_method == 0, "methods of a freed scene are disconnected")
+	_expect(Listener.by_lambda == 3, "a lambda that uses no member keeps running, once per visit")
+	_expect(Listener.by_lambda_with_self == 0, "a lambda that uses a member stops")
+
+
+func _check_state_survives() -> void:
+	GameClock.new_game()
+	GameClock.end_day()
+	var map := LISTENER_SCENE.instantiate()
+	add_child(map)
+	map.queue_free()
+	await get_tree().process_frame
+	_expect(GameClock.day == 2, "the day survives a change of map")
+	GameClock.new_game()
+	_expect(GameClock.day == 1, "and goes back to 1 only if somebody resets it")
 
 
 func _expect(condition: bool, label: String) -> void:
