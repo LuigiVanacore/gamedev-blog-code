@@ -15,6 +15,8 @@ func _ready() -> void:
 	_check_clock()
 	await _check_listeners()
 	await _check_state_survives()
+	await _check_tree_pause()
+	_check_static_class()
 	print("%d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -66,6 +68,27 @@ func _check_state_survives() -> void:
 	_expect(GameClock.day == 2, "the day survives a change of map")
 	GameClock.new_game()
 	_expect(GameClock.day == 1, "and goes back to 1 only if somebody resets it")
+
+
+## Pausing the tree stops the autoloads too.
+func _check_tree_pause() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameClock.new_game()
+	get_tree().paused = true
+	var before := GameClock._elapsed
+	for i in 5:
+		await get_tree().process_frame
+	_expect(GameClock._elapsed == before, "get_tree().paused stops an autoload")
+	get_tree().paused = false
+	for i in 5:
+		await get_tree().process_frame
+	_expect(GameClock._elapsed > before, "which starts again with the tree")
+
+
+func _check_static_class() -> void:
+	Wallet.coins += 5
+	_expect(Wallet.coins == 5 and Wallet.change_for(3, 10) == 7,
+			"static members work without an autoload")
 
 
 func _expect(condition: bool, label: String) -> void:
