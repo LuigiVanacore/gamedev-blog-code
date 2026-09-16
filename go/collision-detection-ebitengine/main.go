@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"log"
 	"math"
+	"math/rand/v2"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -14,11 +15,16 @@ const (
 	screenHeight = 240
 	frameSize    = 16
 
-	heroSpeed = 80.0 // pixels per second
+	heroSpeed  = 80.0 // pixels per second
+	enemySpeed = 30.0
+	spawnTime  = 0.7
 )
 
 //go:embed hero.png
 var heroPNG []byte
+
+//go:embed slime.png
+var slimePNG []byte
 
 type Hero struct {
 	*Body
@@ -26,10 +32,18 @@ type Hero struct {
 	faceLeft bool
 }
 
-type Game struct {
-	hero *Hero
+type Enemy struct {
+	*Body
+	animator Animator
+}
 
-	idle, walk *Animation
+type Game struct {
+	hero    *Hero
+	enemies []*Enemy
+
+	idle, walk, hop *Animation
+
+	untilSpawn float64
 }
 
 func NewGame() (*Game, error) {
@@ -37,24 +51,38 @@ func NewGame() (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
+	slimeSheet, err := loadImage(slimePNG)
+	if err != nil {
+		return nil, err
+	}
 	g := &Game{
 		idle: &Animation{Frames: cutRow(heroSheet, 0, 2, frameSize), FrameTime: 0.5},
 		walk: &Animation{Frames: cutRow(heroSheet, 1, 4, frameSize), FrameTime: 0.12},
+		hop:  &Animation{Frames: cutRow(slimeSheet, 0, 2, frameSize), FrameTime: 0.25},
 	}
 	g.start()
 	return g, nil
 }
 
 func (g *Game) start() {
+	g.enemies = nil
 	hero := &Hero{}
 	hero.Body = &Body{X: screenWidth / 2, Y: screenHeight / 2, Radius: 5}
 	g.hero = hero
+}
+
+func (g *Game) spawnEnemy(x, y float64) {
+	enemy := &Enemy{}
+	enemy.Body = &Body{X: x, Y: y, Radius: 6}
+	enemy.animator.Play(g.hop)
+	g.enemies = append(g.enemies, enemy)
 }
 
 func (g *Game) Update() error {
 	dt := 1.0 / float64(ebiten.TPS())
 
 	g.moveHero(dt)
+	g.moveEnemies(dt)
 
 	return nil
 }
@@ -75,8 +103,28 @@ func (g *Game) moveHero(dt float64) {
 	h.animator.Update(dt)
 }
 
+func (g *Game) moveEnemies(dt float64) {
+	g.untilSpawn -= dt
+	if g.untilSpawn <= 0 {
+		g.untilSpawn = spawnTime
+		angle := rand.Float64() * 2 * math.Pi
+		g.spawnEnemy(screenWidth/2+math.Cos(angle)*210, screenHeight/2+math.Sin(angle)*210)
+	}
+	for _, enemy := range g.enemies {
+		dx, dy := g.hero.X-enemy.X, g.hero.Y-enemy.Y
+		if distance := math.Hypot(dx, dy); distance > 1 {
+			enemy.X += dx / distance * enemySpeed * dt
+			enemy.Y += dy / distance * enemySpeed * dt
+		}
+		enemy.animator.Update(dt)
+	}
+}
+
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0x2a, 0x35, 0x3a, 0xff})
+	for _, enemy := range g.enemies {
+		g.drawBody(screen, enemy.Body, enemy.animator.Frame(), false)
+	}
 	g.drawBody(screen, g.hero.Body, g.hero.animator.Frame(), g.hero.faceLeft)
 }
 
