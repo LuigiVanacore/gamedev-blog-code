@@ -1,5 +1,7 @@
 package main
 
+import "slices"
+
 // Layer says what a body is. Each one is a bit, so a mask can hold several.
 type Layer uint8
 
@@ -15,6 +17,7 @@ type Body struct {
 	Layer        Layer // what this body is
 	Mask         Layer // what it wants to hear about
 	OnHit        func(other *Body)
+	Dead         bool // removed at the end of the tick
 }
 
 // overlap compares squared distances, so it needs no square root.
@@ -42,7 +45,7 @@ func (w *World) Collide() {
 			if !aWants && !bWants {
 				continue
 			}
-			if !overlap(a, b) {
+			if a.Dead || b.Dead || !overlap(a, b) {
 				continue
 			}
 			if aWants {
@@ -53,4 +56,9 @@ func (w *World) Collide() {
 			}
 		}
 	}
+}
+
+// RemoveDead runs after Collide, when nobody is reading the list.
+func (w *World) RemoveDead() {
+	w.bodies = slices.DeleteFunc(w.bodies, func(b *Body) bool { return b.Dead })
 }

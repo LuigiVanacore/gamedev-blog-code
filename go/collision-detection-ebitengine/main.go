@@ -6,6 +6,7 @@ import (
 	"log"
 	"math"
 	"math/rand/v2"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
@@ -16,11 +17,14 @@ const (
 	screenHeight = 240
 	frameSize    = 16
 
-	heroSpeed  = 80.0 // pixels per second
-	heroHealth = 5
-	hurtTime   = 0.6 // seconds without damage after a hit
-	enemySpeed = 30.0
-	spawnTime  = 0.7
+	heroSpeed   = 80.0 // pixels per second
+	heroHealth  = 5
+	hurtTime    = 0.6 // seconds without damage after a hit
+	enemySpeed  = 30.0
+	enemyHealth = 2
+	spawnTime   = 0.7
+	shotSpeed   = 260.0
+	shotTime    = 0.35 // seconds between two shots
 )
 
 //go:embed hero.png
@@ -40,16 +44,24 @@ type Hero struct {
 type Enemy struct {
 	*Body
 	animator Animator
+	health   int
+	flash    float64
+}
+
+type Shot struct {
+	*Body
+	dx, dy float64
 }
 
 type Game struct {
 	world   World
 	hero    *Hero
 	enemies []*Enemy
+	shots   []*Shot
 
 	idle, walk, hop *Animation
 
-	untilSpawn float64
+	untilSpawn, untilShot float64
 }
 
 func NewGame() (*Game, error) {
@@ -71,7 +83,7 @@ func NewGame() (*Game, error) {
 }
 
 func (g *Game) start() {
-	g.world, g.enemies = World{}, nil
+	g.world, g.enemies, g.shots = World{}, nil, nil
 	hero := &Hero{health: heroHealth}
 	hero.Body = &Body{X: screenWidth / 2, Y: screenHeight / 2, Radius: 5, Layer: LayerHero, Mask: LayerEnemy}
 	hero.OnHit = func(*Body) {
@@ -86,11 +98,26 @@ func (g *Game) start() {
 }
 
 func (g *Game) spawnEnemy(x, y float64) {
-	enemy := &Enemy{}
-	enemy.Body = &Body{X: x, Y: y, Radius: 6, Layer: LayerEnemy}
+	enemy := &Enemy{health: enemyHealth}
+	enemy.Body = &Body{X: x, Y: y, Radius: 6, Layer: LayerEnemy, Mask: LayerShot}
+	enemy.OnHit = func(*Body) {
+		enemy.health--
+		enemy.flash = 0.1
+		if enemy.health <= 0 {
+			enemy.Dead = true
+		}
+	}
 	enemy.animator.Play(g.hop)
 	g.enemies = append(g.enemies, enemy)
 	g.world.Add(enemy.Body)
+}
+
+func (g *Game) spawnShot(dx, dy float64) {
+	shot := &Shot{dx: dx, dy: dy}
+	shot.Body = &Body{X: g.hero.X, Y: g.hero.Y, Radius: 2, Layer: LayerShot, Mask: LayerEnemy}
+	shot.OnHit = func(*Body) { shot.Dead = true }
+	g.shots = append(g.shots, shot)
+	g.world.Add(shot.Body)
 }
 
 func (g *Game) Update() error {
@@ -98,7 +125,9 @@ func (g *Game) Update() error {
 
 	g.moveHero(dt)
 	g.moveEnemies(dt)
+	g.moveShots(dt)
 	g.world.Collide()
+	g.removeDead()
 
 	if g.hero.health <= 0 {
 		g.start()
@@ -121,6 +150,26 @@ func (g *Game) moveHero(dt float64) {
 		h.animator.Play(g.idle)
 	}
 	h.animator.Update(dt)
+
+	g.untilShot -= dt
+	if target := g.nearestEnemy(); target != nil && g.untilShot <= 0 {
+		g.untilShot = shotTime
+		distance := math.Hypot(target.X-h.X, target.Y-h.Y)
+		if distance > 0 {
+			g.spawnShot((target.X-h.X)/distance, (target.Y-h.Y)/distance)
+		}
+	}
+}
+
+func (g *Game) nearestEnemy() *Enemy {
+	var nearest *Enemy
+	best := math.Inf(1)
+	for _, enemy := range g.enemies {
+		if d := math.Hypot(enemy.X-g.hero.X, enemy.Y-g.hero.Y); d < best {
+			nearest, best = enemy, d
+		}
+	}
+	return nearest
 }
 
 func (g *Game) moveEnemies(dt float64) {
@@ -136,17 +185,38 @@ func (g *Game) moveEnemies(dt float64) {
 			enemy.X += dx / distance * enemySpeed * dt
 			enemy.Y += dy / distance * enemySpeed * dt
 		}
+		enemy.flash -= dt
 		enemy.animator.Update(dt)
 	}
+}
+
+func (g *Game) moveShots(dt float64) {
+	for _, shot := range g.shots {
+		shot.X += shot.dx * shotSpeed * dt
+		shot.Y += shot.dy * shotSpeed * dt
+		if shot.X < 0 || shot.X > screenWidth || shot.Y < 0 || shot.Y > screenHeight {
+			shot.Dead = true
+		}
+	}
+}
+
+// removeDead cleans the three lists, once all the collisions are done.
+func (g *Game) removeDead() {
+	g.world.RemoveDead()
+	g.enemies = slices.DeleteFunc(g.enemies, func(e *Enemy) bool { return e.Dead })
+	g.shots = slices.DeleteFunc(g.shots, func(s *Shot) bool { return s.Dead })
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0x2a, 0x35, 0x3a, 0xff})
 	for _, enemy := range g.enemies {
-		g.drawBody(screen, enemy.Body, enemy.animator.Frame(), false, false)
+		g.drawBody(screen, enemy.Body, enemy.animator.Frame(), false, enemy.flash > 0)
 	}
 	blink := g.hero.safeFor > 0 && int(g.hero.safeFor*10)%2 == 0
 	g.drawBody(screen, g.hero.Body, g.hero.animator.Frame(), g.hero.faceLeft, blink)
+	for _, shot := range g.shots {
+		vector.FillCircle(screen, float32(shot.X), float32(shot.Y), float32(shot.Radius), color.White, false)
+	}
 	for i := range g.hero.health {
 		vector.FillRect(screen, float32(6+i*9), 6, 7, 7, color.RGBA{0xe8, 0x5d, 0x75, 0xff}, false)
 	}
