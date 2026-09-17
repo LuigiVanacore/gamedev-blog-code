@@ -1,6 +1,9 @@
 package main
 
-import "slices"
+import (
+	"math"
+	"slices"
+)
 
 // Layer says what a body is. Each one is a bit, so a mask can hold several.
 type Layer uint8
@@ -61,4 +64,21 @@ func (w *World) Collide() {
 // RemoveDead runs after Collide, when nobody is reading the list.
 func (w *World) RemoveDead() {
 	w.bodies = slices.DeleteFunc(w.bodies, func(b *Body) bool { return b.Dead })
+}
+
+// push moves two bodies apart by half of the overlap each.
+func push(a, b *Body) {
+	dx, dy := b.X-a.X, b.Y-a.Y
+	distance := math.Hypot(dx, dy)
+	overlapping := a.Radius + b.Radius - distance
+	if overlapping <= 0 {
+		return
+	}
+	if distance == 0 {
+		dx, distance = 1, 1 // same place: any direction will do
+	}
+	moveX := dx / distance * overlapping / 2
+	moveY := dy / distance * overlapping / 2
+	a.X, a.Y = a.X-moveX, a.Y-moveY
+	b.X, b.Y = b.X+moveX, b.Y+moveY
 }

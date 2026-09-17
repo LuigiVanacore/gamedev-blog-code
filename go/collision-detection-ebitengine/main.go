@@ -188,6 +188,11 @@ func (g *Game) moveEnemies(dt float64) {
 		enemy.flash -= dt
 		enemy.animator.Update(dt)
 	}
+	for i, a := range g.enemies {
+		for _, b := range g.enemies[i+1:] {
+			push(a.Body, b.Body)
+		}
+	}
 }
 
 func (g *Game) moveShots(dt float64) {

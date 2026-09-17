@@ -68,3 +68,16 @@ func TestRemovingInsideTheLoopSkips(t *testing.T) {
 		t.Fatalf("%d kills, %d left", kills, len(enemies))
 	}
 }
+
+func TestPush(t *testing.T) {
+	a, b := &Body{Radius: 5}, &Body{X: 4, Radius: 5}
+	push(a, b)
+	if a.X != -3 || b.X != 7 {
+		t.Fatalf("a %v, b %v", a.X, b.X)
+	}
+	same := &Body{X: a.X, Radius: 5}
+	push(a, same)
+	if overlap(a, same) {
+		t.Fatal("two bodies in the same place did not separate")
+	}
+}
