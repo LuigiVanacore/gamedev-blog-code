@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 const (
@@ -16,6 +17,8 @@ const (
 	frameSize    = 16
 
 	heroSpeed  = 80.0 // pixels per second
+	heroHealth = 5
+	hurtTime   = 0.6 // seconds without damage after a hit
 	enemySpeed = 30.0
 	spawnTime  = 0.7
 )
@@ -30,6 +33,8 @@ type Hero struct {
 	*Body
 	animator Animator
 	faceLeft bool
+	health   int
+	safeFor  float64 // seconds left without damage
 }
 
 type Enemy struct {
@@ -38,6 +43,7 @@ type Enemy struct {
 }
 
 type Game struct {
+	world   World
 	hero    *Hero
 	enemies []*Enemy
 
@@ -65,17 +71,26 @@ func NewGame() (*Game, error) {
 }
 
 func (g *Game) start() {
-	g.enemies = nil
-	hero := &Hero{}
-	hero.Body = &Body{X: screenWidth / 2, Y: screenHeight / 2, Radius: 5}
+	g.world, g.enemies = World{}, nil
+	hero := &Hero{health: heroHealth}
+	hero.Body = &Body{X: screenWidth / 2, Y: screenHeight / 2, Radius: 5, Layer: LayerHero, Mask: LayerEnemy}
+	hero.OnHit = func(*Body) {
+		if hero.safeFor > 0 {
+			return
+		}
+		hero.health--
+		hero.safeFor = hurtTime
+	}
 	g.hero = hero
+	g.world.Add(hero.Body)
 }
 
 func (g *Game) spawnEnemy(x, y float64) {
 	enemy := &Enemy{}
-	enemy.Body = &Body{X: x, Y: y, Radius: 6}
+	enemy.Body = &Body{X: x, Y: y, Radius: 6, Layer: LayerEnemy}
 	enemy.animator.Play(g.hop)
 	g.enemies = append(g.enemies, enemy)
+	g.world.Add(enemy.Body)
 }
 
 func (g *Game) Update() error {
@@ -83,7 +98,11 @@ func (g *Game) Update() error {
 
 	g.moveHero(dt)
 	g.moveEnemies(dt)
+	g.world.Collide()
 
+	if g.hero.health <= 0 {
+		g.start()
+	}
 	return nil
 }
 
@@ -92,6 +111,7 @@ func (g *Game) moveHero(dt float64) {
 	h := g.hero
 	h.X = min(max(h.X+dx*heroSpeed*dt, h.Radius), screenWidth-h.Radius)
 	h.Y = min(max(h.Y+dy*heroSpeed*dt, h.Radius), screenHeight-h.Radius)
+	h.safeFor -= dt
 	if dx != 0 {
 		h.faceLeft = dx < 0
 	}
@@ -123,15 +143,22 @@ func (g *Game) moveEnemies(dt float64) {
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{0x2a, 0x35, 0x3a, 0xff})
 	for _, enemy := range g.enemies {
-		g.drawBody(screen, enemy.Body, enemy.animator.Frame(), false)
+		g.drawBody(screen, enemy.Body, enemy.animator.Frame(), false, false)
 	}
-	g.drawBody(screen, g.hero.Body, g.hero.animator.Frame(), g.hero.faceLeft)
+	blink := g.hero.safeFor > 0 && int(g.hero.safeFor*10)%2 == 0
+	g.drawBody(screen, g.hero.Body, g.hero.animator.Frame(), g.hero.faceLeft, blink)
+	for i := range g.hero.health {
+		vector.FillRect(screen, float32(6+i*9), 6, 7, 7, color.RGBA{0xe8, 0x5d, 0x75, 0xff}, false)
+	}
 }
 
 // drawBody draws a sprite with its feet at the bottom of the circle.
-func (g *Game) drawBody(screen *ebiten.Image, body *Body, frame *ebiten.Image, faceLeft bool) {
+func (g *Game) drawBody(screen *ebiten.Image, body *Body, frame *ebiten.Image, faceLeft, bright bool) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM = spriteGeoM(frame, math.Floor(body.X), math.Floor(body.Y+body.Radius), faceLeft)
+	if bright {
+		op.ColorScale.Scale(2, 2, 2, 1)
+	}
 	screen.DrawImage(frame, op)
 }
 
