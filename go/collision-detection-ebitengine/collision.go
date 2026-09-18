@@ -82,3 +82,16 @@ func push(a, b *Body) {
 	a.X, a.Y = a.X-moveX, a.Y-moveY
 	b.X, b.Y = b.X+moveX, b.Y+moveY
 }
+
+// sweptOverlap tells if a circle that moves from (x0, y0) to (x1, y1) touches b
+// at any point of the way.
+func sweptOverlap(x0, y0, x1, y1, radius float64, b *Body) bool {
+	dx, dy := x1-x0, y1-y0
+	t := 0.0
+	if length := dx*dx + dy*dy; length > 0 {
+		t = ((b.X-x0)*dx + (b.Y-y0)*dy) / length
+		t = min(max(t, 0), 1)
+	}
+	closest := Body{X: x0 + dx*t, Y: y0 + dy*t, Radius: radius}
+	return overlap(&closest, b)
+}

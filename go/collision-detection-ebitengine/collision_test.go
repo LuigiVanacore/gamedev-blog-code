@@ -81,3 +81,32 @@ func TestPush(t *testing.T) {
 		t.Fatal("two bodies in the same place did not separate")
 	}
 }
+
+// How many of 100 shots, each starting a little further, hit an enemy in front.
+func TestFastShots(t *testing.T) {
+	const shotRadius, enemyRadius, tps = 2, 6, 60
+	for _, speed := range []float64{300, 600, 900, 1200, 1800} {
+		step := speed / tps
+		plain, swept := 0, 0
+		for shot := range 100 {
+			enemy := &Body{X: 200, Radius: enemyRadius}
+			x := step * float64(shot) / 100
+			plainHit, sweptHit := false, false
+			for x < 300 {
+				plainHit = plainHit || overlap(&Body{X: x, Radius: shotRadius}, enemy)
+				sweptHit = sweptHit || sweptOverlap(x, 0, x+step, 0, shotRadius, enemy)
+				x += step
+			}
+			if plainHit {
+				plain++
+			}
+			if sweptHit {
+				swept++
+			}
+		}
+		t.Logf("%4.0f px/s, %2.0f px per tick: plain %d of 100, swept %d of 100", speed, step, plain, swept)
+		if swept != 100 {
+			t.Errorf("swept test missed at %v", speed)
+		}
+	}
+}
