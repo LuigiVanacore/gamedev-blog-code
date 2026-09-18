@@ -225,6 +225,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	for i := range g.hero.health {
 		vector.FillRect(screen, float32(6+i*9), 6, 7, 7, color.RGBA{0xe8, 0x5d, 0x75, 0xff}, false)
 	}
+	if ebiten.IsKeyPressed(ebiten.KeyC) {
+		for _, body := range g.world.bodies {
+			vector.StrokeCircle(screen, float32(body.X), float32(body.Y), float32(body.Radius), 1, color.RGBA{0xff, 0xd1, 0x66, 0xff}, false)
+		}
+	}
 }
 
 // drawBody draws a sprite with its feet at the bottom of the circle.
