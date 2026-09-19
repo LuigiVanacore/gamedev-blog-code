@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"testing"
 )
 
@@ -108,5 +109,79 @@ func TestFastShots(t *testing.T) {
 		if swept != 100 {
 			t.Errorf("swept test missed at %v", speed)
 		}
+	}
+}
+
+func crowd(enemies, shots int) []*Body {
+	random := rand.New(rand.NewPCG(1, 2))
+	var bodies []*Body
+	ignore := func(*Body) {}
+	add := func(count int, radius float64, layer, mask Layer) {
+		for range count {
+			bodies = append(bodies, &Body{X: random.Float64() * 1280, Y: random.Float64() * 720,
+				Radius: radius, Layer: layer, Mask: mask, OnHit: ignore})
+		}
+	}
+	add(1, 5, LayerHero, LayerEnemy)
+	add(enemies, 6, LayerEnemy, LayerShot)
+	add(shots, 2, LayerShot, LayerEnemy)
+	return bodies
+}
+
+var sink int
+
+// One list with masks: every pair is visited, even the ones that are ignored.
+func BenchmarkOneList(b *testing.B) {
+	for _, enemies := range []int{100, 500, 1000, 2000, 5000} {
+		b.Run(fmt.Sprint(enemies), func(b *testing.B) {
+			w := World{bodies: crowd(enemies, 50)}
+			for b.Loop() {
+				w.Collide()
+			}
+		})
+	}
+}
+
+// One list for each kind: only the pairs that matter are visited.
+func BenchmarkTwoLoops(b *testing.B) {
+	for _, enemies := range []int{100, 500, 1000, 2000, 5000} {
+		b.Run(fmt.Sprint(enemies), func(b *testing.B) {
+			bodies := crowd(enemies, 50)
+			hero, foes, shots := bodies[0], bodies[1:1+enemies], bodies[1+enemies:]
+			for b.Loop() {
+				hits := 0
+				for _, enemy := range foes {
+					if overlap(hero, enemy) {
+						hits++
+					}
+					for _, shot := range shots {
+						if overlap(shot, enemy) {
+							hits++
+						}
+					}
+				}
+				sink = hits
+			}
+		})
+	}
+}
+
+// Enemies that push each other: every pair matters, so nothing can be skipped.
+func BenchmarkPushEnemies(b *testing.B) {
+	for _, enemies := range []int{100, 500, 1000, 2000, 5000} {
+		b.Run(fmt.Sprint(enemies), func(b *testing.B) {
+			bodies := crowd(enemies, 0)[1:]
+			for b.Loop() {
+				hits := 0
+				for i, a := range bodies {
+					for _, other := range bodies[i+1:] {
+						if overlap(a, other) {
+							hits++
+						}
+					}
+				}
+				sink = hits
+			}
+		})
 	}
 }
