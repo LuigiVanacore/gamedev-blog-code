@@ -12,6 +12,7 @@ with the commands to run it.
 | [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player and a fixed timestep |
 | [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | Sprites and Frame Animation in Ebitengine (not online yet) | cut a sheet, animate it, turn it around |
 | [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | Infinite Tilemaps and a Camera in Ebitengine (not online yet) | a map without borders and a camera that follows |
+| [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | Collision Detection in Ebitengine, Without a Library (not online yet) | circles, layers, pushing and fast shots |
 
 ## Godot 4
 
