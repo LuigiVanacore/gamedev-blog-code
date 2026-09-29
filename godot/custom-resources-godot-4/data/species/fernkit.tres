@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MonsterSpecies" format=3]
+
+[ext_resource type="Script" path="res://monster_species.gd" id="1"]
+[ext_resource type="Script" path="res://learned_move.gd" id="2"]
+[ext_resource type="Resource" path="res://data/moves/bump.tres" id="3"]
+[ext_resource type="Resource" path="res://data/moves/leaf_slash.tres" id="4"]
+
+[sub_resource type="Resource" id="learn_1"]
+script = ExtResource("2")
+move = ExtResource("3")
+
+[sub_resource type="Resource" id="learn_2"]
+script = ExtResource("2")
+level = 4
+move = ExtResource("4")
+
+[resource]
+script = ExtResource("1")
+id = &"fernkit"
+display_name = "Fernkit"
+base_hp = 50
+learnset = Array[ExtResource("2")]([SubResource("learn_1"), SubResource("learn_2")])

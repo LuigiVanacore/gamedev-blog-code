@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://move.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leaf_slash"
+display_name = "Leaf Slash"
+power = 55
+max_uses = 15
