@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Catalog" format=3]
+
+[ext_resource type="Script" path="res://catalog.gd" id="1"]
+[ext_resource type="Script" path="res://monster_species.gd" id="2"]
+[ext_resource type="Script" path="res://move.gd" id="3"]
+[ext_resource type="Resource" path="res://data/species/fernkit.tres" id="4"]
+[ext_resource type="Resource" path="res://data/species/pipwing.tres" id="5"]
+[ext_resource type="Resource" path="res://data/moves/bump.tres" id="6"]
+[ext_resource type="Resource" path="res://data/moves/leaf_slash.tres" id="7"]
+
+[resource]
+script = ExtResource("1")
+species = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5")])
+moves = Array[ExtResource("3")]([ExtResource("6"), ExtResource("7")])
