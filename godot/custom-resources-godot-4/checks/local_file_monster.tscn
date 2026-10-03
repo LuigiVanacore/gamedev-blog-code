@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://checks/bad_monster.gd" id="1"]
+[ext_resource type="Resource" path="res://checks/local_stats.tres" id="2"]
+
+[node name="LocalFileMonster" type="Node2D"]
+script = ExtResource("1")
+stats = ExtResource("2")

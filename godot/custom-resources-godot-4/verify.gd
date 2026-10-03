@@ -13,6 +13,8 @@ func _ready() -> void:
 	_check_shared()
 	_check_cache()
 	_check_constant()
+	_check_copies()
+	_check_local_to_scene()
 	_check_monster()
 	_check_catalog()
 	print("%d failed" % failures)
@@ -51,6 +53,61 @@ func _check_constant() -> void:
 	_expect((load(STATS_PATH) as BadStats).current_hp == 20, "a variable is enough to change a constant resource")
 	_expect(STATS.current_hp == 45, "but the constant still reads the value it had when the script was compiled")
 	stats.current_hp = 45
+
+
+func _check_copies() -> void:
+	print("What a copy shares with the original")
+	var original := load(STATS_PATH) as BadStats
+	original.poisoned = true
+	var copies: Dictionary[String, BadStats] = {
+		"duplicate()": original.duplicate(),
+		"duplicate(true)": original.duplicate(true),
+		"duplicate_deep(ALL)": original.duplicate_deep(Resource.DEEP_DUPLICATE_ALL),
+	}
+	for label in copies:
+		var copy := copies[label]
+		print("  %-20s number %s, array %s, dictionary %s, sub-resource %s, file %s, plain variable %s" % [
+				label,
+				_shared(copy, original, func(s: BadStats) -> void: s.current_hp += 1,
+						func(s: BadStats) -> int: return s.current_hp),
+				_shared(copy, original, func(s: BadStats) -> void: s.statuses.append(&"x"),
+						func(s: BadStats) -> int: return s.statuses.size()),
+				_shared(copy, original, func(s: BadStats) -> void: s.resistances[StringName(label)] = 1.0,
+						func(s: BadStats) -> int: return s.resistances.size()),
+				"shared" if copy.bonus == original.bonus else "copied",
+				"shared" if copy.move == original.move else "copied",
+				"copied" if copy.poisoned else "lost"])
+		if copy.bonus != original.bonus:
+			print("    the move inside the sub-resource: %s" %
+					("shared" if copy.bonus.move == original.bonus.move else "copied"))
+		_expect(copy.resource_path == "", "the copy has no path")
+	original.poisoned = false
+	var strict := load("res://checks/needs_level.tres") as NeedsLevel
+	_expect(strict == null, "a resource whose _init() needs an argument cannot be loaded (error above expected)")
+	var strict_copy := NeedsLevel.new(5).duplicate() as NeedsLevel
+	_expect(strict_copy == null, "or duplicated (error above expected)")
+
+
+func _shared(copy: BadStats, original: BadStats, change: Callable, read: Callable) -> String:
+	var before: int = read.call(original)
+	change.call(copy)
+	return "copied" if read.call(original) == before else "shared"
+
+
+func _check_local_to_scene() -> void:
+	print("Local to scene")
+	for path: String in ["res://checks/local_monster.tscn", "res://checks/local_file_monster.tscn"]:
+		_check_local_scene(load(path))
+
+
+func _check_local_scene(scene: PackedScene) -> void:
+	var first := scene.instantiate() as BadMonster
+	var second := scene.instantiate() as BadMonster
+	first.take_damage(10)
+	print("  first %d, second %d" % [first.stats.current_hp, second.stats.current_hp])
+	_expect(second.stats.current_hp == 45, "each instance has its own copy")
+	first.free()
+	second.free()
 
 
 func _check_monster() -> void:

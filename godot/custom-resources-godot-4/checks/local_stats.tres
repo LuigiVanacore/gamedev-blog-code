@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BadStats" format=3]
+
+[ext_resource type="Script" path="res://checks/bad_stats.gd" id="1"]
+[ext_resource type="Script" path="res://learned_move.gd" id="2"]
+[ext_resource type="Resource" path="res://data/moves/bump.tres" id="3"]
+
+[sub_resource type="Resource" id="bonus"]
+script = ExtResource("2")
+level = 7
+move = ExtResource("3")
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("1")
+statuses = Array[StringName]([&"wet"])
+resistances = Dictionary[StringName, float]({&"fire": 0.5})
+move = ExtResource("3")
+bonus = SubResource("bonus")
