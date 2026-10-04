@@ -22,6 +22,7 @@ with the commands to run it.
 | [`signals-vs-direct-calls-godot-4`](godot/signals-vs-direct-calls-godot-4/) | [Signals vs Direct Calls in Godot 4: A Decision Rule](https://luigivanacore.com/godot/signals-vs-direct-calls-godot-4/) | what happens with double connections and wrong types |
 | [`state-machines-godot-4`](godot/state-machines-godot-4/) | [State Machines in Godot 4 Without a Plugin](https://luigivanacore.com/godot/state-machines-godot-4/) | a node-based state machine with a test |
 | [`autoloads-event-bus-godot-4`](godot/autoloads-event-bus-godot-4/) | [Godot 4 Autoloads: What Deserves to Be Global?](https://luigivanacore.com/godot/autoloads-event-bus-godot-4/) | an event bus, a game clock and their checks |
+| [`custom-resources-godot-4`](godot/custom-resources-godot-4/) | [Custom Resources in Godot 4 Without Shared-State Bugs](https://luigivanacore.com/godot/custom-resources-godot-4/) | shared definitions, separate state, copies |
 
 ## Java
 
