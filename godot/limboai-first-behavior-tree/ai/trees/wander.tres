@@ -1,0 +1,19 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/wander/pick_free_cell.gd" id="1_ctaqi"]
+[ext_resource type="Script" path="res://ai/tasks/wander/walk_to_cell.gd" id="2_40jns"]
+
+[sub_resource type="BTRandomWait" id="BTRandomWait_w06bo"]
+max_duration = 3.0
+
+[sub_resource type="BTAction" id="BTAction_04mvq"]
+script = ExtResource("1_ctaqi")
+
+[sub_resource type="BTAction" id="BTAction_8lapo"]
+script = ExtResource("2_40jns")
+
+[sub_resource type="BTSequence" id="BTSequence_girmu"]
+children = [SubResource("BTRandomWait_w06bo"), SubResource("BTAction_04mvq"), SubResource("BTAction_8lapo")]
+
+[resource]
+root_task = SubResource("BTSequence_girmu")
