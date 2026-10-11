@@ -23,6 +23,7 @@ with the commands to run it.
 | [`state-machines-godot-4`](godot/state-machines-godot-4/) | [State Machines in Godot 4 Without a Plugin](https://luigivanacore.com/godot/state-machines-godot-4/) | a node-based state machine with a test |
 | [`autoloads-event-bus-godot-4`](godot/autoloads-event-bus-godot-4/) | [Godot 4 Autoloads: What Deserves to Be Global?](https://luigivanacore.com/godot/autoloads-event-bus-godot-4/) | an event bus, a game clock and their checks |
 | [`custom-resources-godot-4`](godot/custom-resources-godot-4/) | [Custom Resources in Godot 4 Without Shared-State Bugs](https://luigivanacore.com/godot/custom-resources-godot-4/) | shared definitions, separate state, copies |
+| [`limboai-first-behavior-tree`](godot/limboai-first-behavior-tree/) | LimboAI in Godot 4: Your First Behavior Tree (not online yet) | a villager that wanders |
 
 ## Java
 
