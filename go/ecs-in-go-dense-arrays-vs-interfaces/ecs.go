@@ -1,0 +1,70 @@
+package ecsbench
+
+// ─────────────────────────────────────────────────────────────
+// Ways to store components, to be benchmarked against each other.
+// ─────────────────────────────────────────────────────────────
+
+type Kind uint8
+
+const (
+	KindPosition Kind = iota
+	KindVelocity
+	KindHealth
+	KindSprite
+)
+
+type Component interface{ Kind() Kind }
+
+type Position struct{ X, Y float64 }
+type Velocity struct{ X, Y float64 }
+type Health struct{ Current, Max int32 }
+type Sprite struct {
+	ID   uint32
+	W, H uint16
+}
+
+func (*Position) Kind() Kind { return KindPosition }
+func (*Velocity) Kind() Kind { return KindVelocity }
+func (*Health) Kind() Kind   { return KindHealth }
+func (*Sprite) Kind() Kind   { return KindSprite }
+
+// ── 1. Slice of interfaces ───────────────────────────────────
+// The version almost everyone writes first.
+
+type EntitySlice struct {
+	ID         uint32
+	Components []Component
+}
+
+func NewSliceWorld(n int) []EntitySlice {
+	es := make([]EntitySlice, n)
+	for i := range es {
+		es[i].ID = uint32(i)
+		es[i].Components = []Component{
+			&Health{Current: 100, Max: 100},
+			&Sprite{ID: uint32(i % 32), W: 16, H: 16},
+			&Position{X: float64(i), Y: float64(i)},
+			&Velocity{X: 1, Y: 0.5},
+		}
+	}
+	return es
+}
+
+func MoveSlice(es []EntitySlice) {
+	for i := range es {
+		var p *Position
+		var v *Velocity
+		for _, c := range es[i].Components {
+			switch t := c.(type) {
+			case *Position:
+				p = t
+			case *Velocity:
+				v = t
+			}
+		}
+		if p != nil && v != nil {
+			p.X += v.X
+			p.Y += v.Y
+		}
+	}
+}
