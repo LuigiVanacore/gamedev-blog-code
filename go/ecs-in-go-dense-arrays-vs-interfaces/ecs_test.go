@@ -20,3 +20,14 @@ func BenchmarkMove_InterfaceSlice(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkMove_Map(b *testing.B) {
+	es := NewMapWorld(N)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		MoveMap(es)
+	}
+	b.StopTimer()
+	sink = es[0].Components[KindPosition].(*Position).X
+}

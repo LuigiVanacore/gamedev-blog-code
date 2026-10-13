@@ -1,7 +1,7 @@
 package ecsbench
 
 // ─────────────────────────────────────────────────────────────
-// Ways to store components, to be benchmarked against each other.
+// Two ways to store components, benchmarked against each other.
 // ─────────────────────────────────────────────────────────────
 
 type Kind uint8
@@ -66,5 +66,42 @@ func MoveSlice(es []EntitySlice) {
 			p.X += v.X
 			p.Y += v.Y
 		}
+	}
+}
+
+// ── 2. Map per entity ────────────────────────────────────────
+// The version people move to when the slice scan feels wrong.
+
+type EntityMap struct {
+	ID         uint32
+	Components map[Kind]Component
+}
+
+func NewMapWorld(n int) []EntityMap {
+	es := make([]EntityMap, n)
+	for i := range es {
+		es[i].ID = uint32(i)
+		es[i].Components = map[Kind]Component{
+			KindHealth:   &Health{Current: 100, Max: 100},
+			KindSprite:   &Sprite{ID: uint32(i % 32), W: 16, H: 16},
+			KindPosition: &Position{X: float64(i), Y: float64(i)},
+			KindVelocity: &Velocity{X: 1, Y: 0.5},
+		}
+	}
+	return es
+}
+
+func MoveMap(es []EntityMap) {
+	for i := range es {
+		p, ok := es[i].Components[KindPosition].(*Position)
+		if !ok {
+			continue
+		}
+		v, ok := es[i].Components[KindVelocity].(*Velocity)
+		if !ok {
+			continue
+		}
+		p.X += v.X
+		p.Y += v.Y
 	}
 }
