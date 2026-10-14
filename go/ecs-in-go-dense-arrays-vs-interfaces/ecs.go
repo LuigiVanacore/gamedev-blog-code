@@ -1,7 +1,7 @@
 package ecsbench
 
 // ─────────────────────────────────────────────────────────────
-// Two ways to store components, benchmarked against each other.
+// Three ways to store components, benchmarked against each other.
 // ─────────────────────────────────────────────────────────────
 
 type Kind uint8
@@ -103,5 +103,40 @@ func MoveMap(es []EntityMap) {
 		}
 		p.X += v.X
 		p.Y += v.Y
+	}
+}
+
+// ── 3. Dense arrays (struct of arrays) ───────────────────────
+// One flat slice per component type. Systems walk them linearly.
+
+type DenseWorld struct {
+	Positions  []Position
+	Velocities []Velocity
+	Healths    []Health
+	Sprites    []Sprite
+}
+
+func NewDenseWorld(n int) *DenseWorld {
+	w := &DenseWorld{
+		Positions:  make([]Position, n),
+		Velocities: make([]Velocity, n),
+		Healths:    make([]Health, n),
+		Sprites:    make([]Sprite, n),
+	}
+	for i := 0; i < n; i++ {
+		w.Positions[i] = Position{X: float64(i), Y: float64(i)}
+		w.Velocities[i] = Velocity{X: 1, Y: 0.5}
+		w.Healths[i] = Health{Current: 100, Max: 100}
+		w.Sprites[i] = Sprite{ID: uint32(i % 32), W: 16, H: 16}
+	}
+	return w
+}
+
+func MoveDense(w *DenseWorld) {
+	pos := w.Positions
+	vel := w.Velocities[:len(pos)] // one bounds check instead of len(pos) of them
+	for i := range pos {
+		pos[i].X += vel[i].X
+		pos[i].Y += vel[i].Y
 	}
 }
