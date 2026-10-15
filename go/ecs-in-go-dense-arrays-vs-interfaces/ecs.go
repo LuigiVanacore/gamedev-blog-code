@@ -140,3 +140,66 @@ func MoveDense(w *DenseWorld) {
 		pos[i].Y += vel[i].Y
 	}
 }
+
+// ─────────────────────────────────────────────────────────────
+// Random access: map vs sparse set
+// ─────────────────────────────────────────────────────────────
+
+type MapIndex map[uint32]int
+
+func NewMapIndex(n int) MapIndex {
+	m := make(MapIndex, n)
+	for i := 0; i < n; i++ {
+		m[uint32(i)] = i
+	}
+	return m
+}
+
+// SparseSet maps entity IDs to dense array indices in O(1) with no hashing.
+type SparseSet struct {
+	sparse []int32  // entity ID -> dense index, -1 when absent
+	dense  []uint32 // dense index -> entity ID
+}
+
+func NewSparseSet(capacity int) *SparseSet {
+	s := &SparseSet{sparse: make([]int32, capacity)}
+	for i := range s.sparse {
+		s.sparse[i] = -1
+	}
+	return s
+}
+
+func (s *SparseSet) Add(id uint32) int {
+	if s.sparse[id] >= 0 {
+		return int(s.sparse[id])
+	}
+	idx := len(s.dense)
+	s.dense = append(s.dense, id)
+	s.sparse[id] = int32(idx)
+	return idx
+}
+
+func (s *SparseSet) Index(id uint32) (int, bool) {
+	if int(id) >= len(s.sparse) {
+		return 0, false
+	}
+	i := s.sparse[id]
+	if i < 0 {
+		return 0, false
+	}
+	return int(i), true
+}
+
+// Remove uses swap-remove so the dense array stays contiguous.
+func (s *SparseSet) Remove(id uint32) {
+	i := s.sparse[id]
+	if i < 0 {
+		return
+	}
+	last := len(s.dense) - 1
+	moved := s.dense[last]
+	s.dense[i] = moved
+	s.sparse[moved] = i
+	s.dense = s.dense[:last]
+	s.sparse[id] = -1
+}

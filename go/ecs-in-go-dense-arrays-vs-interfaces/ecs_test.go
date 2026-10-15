@@ -1,10 +1,14 @@
 package ecsbench
 
-import "testing"
+import (
+	"math/rand"
+	"testing"
+)
 
 const N = 10000
 
 var sink float64
+var sinkInt int
 
 func BenchmarkMove_InterfaceSlice(b *testing.B) {
 	es := NewSliceWorld(N)
@@ -41,6 +45,52 @@ func BenchmarkMove_DenseArrays(b *testing.B) {
 	}
 	b.StopTimer()
 	sink = w.Positions[0].X
+}
+
+// ── Random access ────────────────────────────────────────────
+
+func BenchmarkLookup_Map(b *testing.B) {
+	m := NewMapIndex(N)
+	ids := randomIDs(N)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		total := 0
+		for _, id := range ids {
+			if idx, ok := m[id]; ok {
+				total += idx
+			}
+		}
+		sinkInt = total
+	}
+}
+
+func BenchmarkLookup_SparseSet(b *testing.B) {
+	s := NewSparseSet(N)
+	for i := 0; i < N; i++ {
+		s.Add(uint32(i))
+	}
+	ids := randomIDs(N)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		total := 0
+		for _, id := range ids {
+			if idx, ok := s.Index(id); ok {
+				total += idx
+			}
+		}
+		sinkInt = total
+	}
+}
+
+func randomIDs(n int) []uint32 {
+	r := rand.New(rand.NewSource(42))
+	ids := make([]uint32, n)
+	for i := range ids {
+		ids[i] = uint32(r.Intn(n))
+	}
+	return ids
 }
 
 // ── Correctness: the three approaches must agree ─────────────
