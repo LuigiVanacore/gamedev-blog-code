@@ -13,6 +13,7 @@ with the commands to run it.
 | [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | Sprites and Frame Animation in Ebitengine (not online yet) | cut a sheet, animate it, turn it around |
 | [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | Infinite Tilemaps and a Camera in Ebitengine (not online yet) | a map without borders and a camera that follows |
 | [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | Collision Detection in Ebitengine, Without a Library (not online yet) | circles, layers, pushing and fast shots |
+| [`ecs-in-go-dense-arrays-vs-interfaces`](go/ecs-in-go-dense-arrays-vs-interfaces/) | [ECS in Go: Dense Arrays vs Interfaces, Benchmarked](https://luigivanacore.com/go/ecs-in-go-dense-arrays-vs-interfaces/) | three ways to store components |
 
 ## Godot 4
 
