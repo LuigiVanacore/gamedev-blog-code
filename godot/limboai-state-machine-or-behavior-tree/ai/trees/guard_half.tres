@@ -1,0 +1,24 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/guard/sees_player.gd" id="1_hnbrg"]
+[ext_resource type="Script" path="res://ai/tasks/guard/act.gd" id="2_0ydic"]
+
+[sub_resource type="BTCondition" id="BTCondition_ohql5"]
+script = ExtResource("1_hnbrg")
+
+[sub_resource type="BTAction" id="BTAction_qv4dh"]
+script = ExtResource("2_0ydic")
+what = "chase"
+
+[sub_resource type="BTSequence" id="BTSequence_yvs61"]
+children = [SubResource("BTCondition_ohql5"), SubResource("BTAction_qv4dh")]
+
+[sub_resource type="BTAction" id="BTAction_hf562"]
+script = ExtResource("2_0ydic")
+ticks = 60
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_yx6q1"]
+children = [SubResource("BTSequence_yvs61"), SubResource("BTAction_hf562")]
+
+[resource]
+root_task = SubResource("BTDynamicSelector_yx6q1")

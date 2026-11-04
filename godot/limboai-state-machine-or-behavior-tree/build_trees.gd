@@ -10,6 +10,8 @@ func _init() -> void:
 
 func _run() -> void:
 	_save("guard_plain", _guard(BTSelector.new(), BTSequence.new()))
+	_save("guard_half", _guard(BTDynamicSelector.new(), BTSequence.new()))
+	_save("guard_dynamic", _guard(BTDynamicSelector.new(), BTDynamicSequence.new()))
 	quit()
 
 
