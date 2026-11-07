@@ -1,0 +1,23 @@
+# LimboAI: State Machine or Behavior Tree?
+
+Code for the article "LimboAI: State Machine or Behavior Tree?", not online yet.
+
+A guard that must react when it sees the player and stop when it loses them.
+
+Needs the [LimboAI](https://github.com/limbonaut/limboai/releases) extension in
+`addons/limboai`. Tested with Godot 4.7.2 and LimboAI 1.8.1.
+
+```sh
+godot --headless --path . --import
+godot --headless --path . --script res://guard/compare.gd
+```
+
+```
+Player in sight from tick 10 to tick 79
+guard_plain    chases from tick 60 to tick 99
+guard_half     chases from tick 10 to tick 99
+guard_dynamic  chases from tick 10 to tick 79
+LimboHSM       chases from tick 11 to tick 80
+```
+
+`build_trees.gd` creates the three tree files again.

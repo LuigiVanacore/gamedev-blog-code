@@ -25,6 +25,7 @@ with the commands to run it.
 | [`autoloads-event-bus-godot-4`](godot/autoloads-event-bus-godot-4/) | [Godot 4 Autoloads: What Deserves to Be Global?](https://luigivanacore.com/godot/autoloads-event-bus-godot-4/) | an event bus, a game clock and their checks |
 | [`custom-resources-godot-4`](godot/custom-resources-godot-4/) | [Custom Resources in Godot 4 Without Shared-State Bugs](https://luigivanacore.com/godot/custom-resources-godot-4/) | shared definitions, separate state, copies |
 | [`limboai-first-behavior-tree`](godot/limboai-first-behavior-tree/) | LimboAI in Godot 4: Your First Behavior Tree (not online yet) | a villager that wanders |
+| [`limboai-state-machine-or-behavior-tree`](godot/limboai-state-machine-or-behavior-tree/) | LimboAI: State Machine or Behavior Tree? (not online yet) | the same guard with three trees and one state machine |
 
 ## Java
 
