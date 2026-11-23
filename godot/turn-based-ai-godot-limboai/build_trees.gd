@@ -1,0 +1,23 @@
+extends SceneTree
+## Builds the behavior trees of this example. You can also build them by hand in the
+## LimboAI editor: this script only makes them easy to reproduce.
+##   godot --headless --path . --script res://build_trees.gd
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_save("easy", _task("battle/random_move"))
+	quit()
+
+
+func _task(path: String) -> BTTask:
+	return (load("res://ai/tasks/%s.gd" % path) as GDScript).new()
+
+
+func _save(file: String, root_task: BTTask) -> void:
+	var tree := BehaviorTree.new()
+	tree.set_root_task(root_task)
+	print("%s %s" % [error_string(ResourceSaver.save(tree, "res://ai/trees/%s.tres" % file)), file])

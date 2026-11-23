@@ -1,0 +1,9 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/battle/random_move.gd" id="1_souxq"]
+
+[sub_resource type="BTAction" id="BTAction_rgib0"]
+script = ExtResource("1_souxq")
+
+[resource]
+root_task = SubResource("BTAction_rgib0")
