@@ -10,11 +10,20 @@ func _init() -> void:
 
 func _run() -> void:
 	_save("easy", _task("battle/random_move"))
+	_save("normal", _add(BTSelector.new(), [
+		_add(BTSequence.new(), [_task("battle/chance"), _task("battle/strongest_move")]),
+		_task("battle/random_move")]))
 	quit()
 
 
 func _task(path: String) -> BTTask:
 	return (load("res://ai/tasks/%s.gd" % path) as GDScript).new()
+
+
+func _add(parent: BTTask, children: Array[BTTask]) -> BTTask:
+	for child in children:
+		parent.add_child(child)
+	return parent
 
 
 func _save(file: String, root_task: BTTask) -> void:

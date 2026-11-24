@@ -1,0 +1,23 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/battle/chance.gd" id="1_wgjrh"]
+[ext_resource type="Script" path="res://ai/tasks/battle/strongest_move.gd" id="2_cqpa2"]
+[ext_resource type="Script" path="res://ai/tasks/battle/random_move.gd" id="3_dn7ap"]
+
+[sub_resource type="BTCondition" id="BTCondition_5jwkr"]
+script = ExtResource("1_wgjrh")
+
+[sub_resource type="BTAction" id="BTAction_eyvci"]
+script = ExtResource("2_cqpa2")
+
+[sub_resource type="BTSequence" id="BTSequence_vdx1f"]
+children = [SubResource("BTCondition_5jwkr"), SubResource("BTAction_eyvci")]
+
+[sub_resource type="BTAction" id="BTAction_ubsy7"]
+script = ExtResource("3_dn7ap")
+
+[sub_resource type="BTSelector" id="BTSelector_xqsm5"]
+children = [SubResource("BTSequence_vdx1f"), SubResource("BTAction_ubsy7")]
+
+[resource]
+root_task = SubResource("BTSelector_xqsm5")
