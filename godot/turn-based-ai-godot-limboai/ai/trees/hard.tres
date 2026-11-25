@@ -1,0 +1,27 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/battle/finishing_move.gd" id="1_jtmtv"]
+[ext_resource type="Script" path="res://ai/tasks/battle/hp_below.gd" id="2_12nk3"]
+[ext_resource type="Script" path="res://ai/tasks/battle/use_potion.gd" id="3_ygvcn"]
+[ext_resource type="Script" path="res://ai/tasks/battle/strongest_move.gd" id="4_dmxfp"]
+
+[sub_resource type="BTAction" id="BTAction_tp4ry"]
+script = ExtResource("1_jtmtv")
+
+[sub_resource type="BTCondition" id="BTCondition_kbqt0"]
+script = ExtResource("2_12nk3")
+
+[sub_resource type="BTAction" id="BTAction_ka71a"]
+script = ExtResource("3_ygvcn")
+
+[sub_resource type="BTSequence" id="BTSequence_vjrpq"]
+children = [SubResource("BTCondition_kbqt0"), SubResource("BTAction_ka71a")]
+
+[sub_resource type="BTAction" id="BTAction_qk7p5"]
+script = ExtResource("4_dmxfp")
+
+[sub_resource type="BTSelector" id="BTSelector_7ot50"]
+children = [SubResource("BTAction_tp4ry"), SubResource("BTSequence_vjrpq"), SubResource("BTAction_qk7p5")]
+
+[resource]
+root_task = SubResource("BTSelector_7ot50")

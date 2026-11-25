@@ -13,6 +13,10 @@ func _run() -> void:
 	_save("normal", _add(BTSelector.new(), [
 		_add(BTSequence.new(), [_task("battle/chance"), _task("battle/strongest_move")]),
 		_task("battle/random_move")]))
+	_save("hard", _add(BTSelector.new(), [
+		_task("battle/finishing_move"),
+		_add(BTSequence.new(), [_task("battle/hp_below"), _task("battle/use_potion")]),
+		_task("battle/strongest_move")]))
 	quit()
 
 
