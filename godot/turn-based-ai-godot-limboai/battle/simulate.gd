@@ -1,5 +1,5 @@
 extends SceneTree
-## Plays many battles between the trees and prints who wins.
+## Plays many battles between the trees and prints who wins, and what a choice costs.
 ##   godot --headless --path . --script res://battle/simulate.gd
 
 const DUELS := 2000
@@ -24,6 +24,13 @@ func _run() -> void:
 			if play(number, _trees[pair[0]], _trees[pair[1]]) == 0:
 				wins += 1
 		print("%-6s beats %-6s %.1f%%" % [pair[0], pair[1], 100.0 * wins / DUELS])
+	for file: String in ["easy", "normal", "hard"]:
+		var snapshot := Snapshot.new(_fighter(0), _fighter(1))
+		var rng := RandomNumberGenerator.new()
+		var start := Time.get_ticks_usec()
+		for i in 5000:
+			_ai.choose(_trees[file], snapshot, rng)
+		print("one choice, %-6s %.0f microseconds" % [file, (Time.get_ticks_usec() - start) / 5000.0])
 	_ai.free()
 	quit()
 
