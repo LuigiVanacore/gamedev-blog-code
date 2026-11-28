@@ -26,6 +26,7 @@ with the commands to run it.
 | [`custom-resources-godot-4`](godot/custom-resources-godot-4/) | [Custom Resources in Godot 4 Without Shared-State Bugs](https://luigivanacore.com/godot/custom-resources-godot-4/) | shared definitions, separate state, copies |
 | [`limboai-first-behavior-tree`](godot/limboai-first-behavior-tree/) | LimboAI in Godot 4: Your First Behavior Tree (not online yet) | a villager that wanders |
 | [`limboai-state-machine-or-behavior-tree`](godot/limboai-state-machine-or-behavior-tree/) | LimboAI: State Machine or Behavior Tree? (not online yet) | the same guard with three trees and one state machine |
+| [`turn-based-ai-godot-limboai`](godot/turn-based-ai-godot-limboai/) | Turn-Based Enemy AI in Godot with LimboAI (not online yet) | easy, normal and hard enemies, played 2,000 times |
 
 ## Java
 
