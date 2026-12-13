@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slime Arena</title>
+<link rel="icon" href="data:,">
+<style>
+  body { background: #2a353a; color: #fff; font: 18px system-ui, sans-serif; }
+  canvas { touch-action: none; }
+  #loading { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+</style>
+</head>
+<body>
+<div id="loading">Loading…</div>
+<script src="wasm_exec.js"></script>
+<script>
+  // The game calls these two. A private window may refuse to remember anything.
+  function loadBest() {
+    try { return Number(localStorage.getItem("slime-arena-best")) || 0; } catch { return 0; }
+  }
+  function saveBest(score) {
+    try { localStorage.setItem("slime-arena-best", score); } catch { }
+  }
+
+  const loading = document.getElementById("loading");
+
+  // load downloads and compiles the game together, and shows how far it is.
+  async function load(url, imports) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
+    let bytes = 0;
+    const counter = new TransformStream({
+      transform(piece, stream) {
+        bytes += piece.length;
+        loading.textContent = `Loading… ${(bytes / 1e6).toFixed(1)} MB`;
+        stream.enqueue(piece);
+      }
+    });
+    const file = new Response(response.body.pipeThrough(counter),
+      { headers: { "Content-Type": "application/wasm" } });
+    return WebAssembly.instantiateStreaming(file, imports);
+  }
+
+  async function start() {
+    const go = new Go();
+    const { instance } = await load("game.wasm", go.importObject);
+    loading.remove();
+    await go.run(instance); // ends only when the game ends
+  }
+
+  start().catch((error) => {
+    console.error(error);
+    loading.textContent = `The game could not start. ${error.message}`;
+  });
+</script>
+</body>
+</html>
