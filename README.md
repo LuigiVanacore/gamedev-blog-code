@@ -27,6 +27,7 @@ with the commands to run it.
 | [`limboai-first-behavior-tree`](godot/limboai-first-behavior-tree/) | LimboAI in Godot 4: Your First Behavior Tree (not online yet) | a villager that wanders |
 | [`limboai-state-machine-or-behavior-tree`](godot/limboai-state-machine-or-behavior-tree/) | LimboAI: State Machine or Behavior Tree? (not online yet) | the same guard with three trees and one state machine |
 | [`turn-based-ai-godot-limboai`](godot/turn-based-ai-godot-limboai/) | Turn-Based Enemy AI in Godot with LimboAI (not online yet) | easy, normal and hard enemies, played 2,000 times |
+| [`unit-testing-godot-4-gut`](godot/unit-testing-godot-4-gut/) | Unit Testing a Godot 4 Game with GUT (not online yet) | a battle, its 14 tests and the workflow that runs them |
 
 ## Java
 
