@@ -1,0 +1,46 @@
+name: Godot tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Where project.godot is. Remove this if it is at the top of your repository.
+    working-directory: godot/unit-testing-godot-4-gut
+
+jobs:
+  gut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GODOT_VERSION: "4.8"
+      GUT_VERSION: "9.7.1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Godot
+        run: |
+          name="Godot_v$GODOT_VERSION-stable_linux.x86_64"
+          curl -sSfL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/$name.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/$name" >> "$GITHUB_ENV"
+
+      # Not needed when addons/gut is in your repository.
+      - name: Install GUT
+        run: |
+          git clone -q --depth 1 --branch "v$GUT_VERSION" \
+            https://github.com/bitwes/Gut "$RUNNER_TEMP/gut"
+          mkdir -p addons
+          cp -r "$RUNNER_TEMP/gut/addons/gut" addons/
+
+      - name: Run the tests
+        run: ./run_tests.sh
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          path: godot/unit-testing-godot-4-gut/results.xml
