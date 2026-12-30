@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SwordData" format=3]
+
+[ext_resource type="Script" path="res://sword/sword_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"iron_sword"
+display_name = "Iron Sword"
+damage = 12
+effects = Array[StringName]([&"bleed"])
