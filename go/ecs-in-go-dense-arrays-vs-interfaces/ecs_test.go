@@ -1,125 +1,193 @@
 package ecsbench
 
 import (
+	"fmt"
 	"math/rand"
+	"runtime"
 	"testing"
 )
 
-const N = 10000
+// sink keeps the results: a result nobody reads may never be computed.
+var sink int
 
-var sink float64
-var sinkInt int
+var sizes = []int{1_000, 10_000, 100_000, 1_000_000}
 
-func BenchmarkMove_InterfaceSlice(b *testing.B) {
-	es := NewSliceWorld(N)
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		MoveSlice(es)
-	}
-	b.StopTimer()
-	for _, c := range es[0].Components {
-		if p, ok := c.(*Position); ok {
-			sink = p.X
-		}
-	}
-}
-
-func BenchmarkMove_Map(b *testing.B) {
-	es := NewMapWorld(N)
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		MoveMap(es)
-	}
-	b.StopTimer()
-	sink = es[0].Components[KindPosition].(*Position).X
-}
-
-func BenchmarkMove_DenseArrays(b *testing.B) {
-	w := NewDenseWorld(N)
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		MoveDense(w)
-	}
-	b.StopTimer()
-	sink = w.Positions[0].X
-}
-
-// ── Random access ────────────────────────────────────────────
-
-func BenchmarkLookup_Map(b *testing.B) {
-	m := NewMapIndex(N)
-	ids := randomIDs(N)
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		total := 0
-		for _, id := range ids {
-			if idx, ok := m[id]; ok {
-				total += idx
+func BenchmarkMove(b *testing.B) {
+	for _, n := range sizes {
+		b.Run(fmt.Sprintf("interfaces/%d", n), func(b *testing.B) {
+			es := NewSliceWorld(n)
+			for b.Loop() {
+				MoveSlice(es)
 			}
-		}
-		sinkInt = total
-	}
-}
-
-func BenchmarkLookup_SparseSet(b *testing.B) {
-	s := NewSparseSet(N)
-	for i := 0; i < N; i++ {
-		s.Add(uint32(i))
-	}
-	ids := randomIDs(N)
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		total := 0
-		for _, id := range ids {
-			if idx, ok := s.Index(id); ok {
-				total += idx
+		})
+		b.Run(fmt.Sprintf("shuffled/%d", n), func(b *testing.B) {
+			es := NewSliceWorld(n)
+			shuffleComponents(es)
+			for b.Loop() {
+				MoveSlice(es)
 			}
+		})
+		b.Run(fmt.Sprintf("map/%d", n), func(b *testing.B) {
+			es := NewMapWorld(n)
+			for b.Loop() {
+				MoveMap(es)
+			}
+		})
+		b.Run(fmt.Sprintf("structs/%d", n), func(b *testing.B) {
+			es := NewStructWorld(n)
+			for b.Loop() {
+				MoveStructs(es)
+			}
+		})
+		b.Run(fmt.Sprintf("dense/%d", n), func(b *testing.B) {
+			w := NewDenseWorld(n)
+			for b.Loop() {
+				MoveDense(w)
+			}
+		})
+	}
+}
+
+// shuffleComponents gives every entity the components of another one. The work
+// is the same, but the pointers no longer go through memory in order, as in a
+// game that has been creating and removing entities for a while.
+func shuffleComponents(es []EntitySlice) {
+	r := rand.New(rand.NewSource(1))
+	r.Shuffle(len(es), func(i, j int) {
+		es[i].Components, es[j].Components = es[j].Components, es[i].Components
+	})
+}
+
+// BenchmarkCountHurt reads one small component instead of two big ones.
+func BenchmarkCountHurt(b *testing.B) {
+	for _, n := range sizes {
+		b.Run(fmt.Sprintf("structs/%d", n), func(b *testing.B) {
+			es := NewStructWorld(n)
+			for b.Loop() {
+				sink = CountHurtStructs(es)
+			}
+		})
+		b.Run(fmt.Sprintf("dense/%d", n), func(b *testing.B) {
+			w := NewDenseWorld(n)
+			for b.Loop() {
+				sink = CountHurtDense(w)
+			}
+		})
+	}
+}
+
+// ── Random access: one pass is 10,000 lookups ────────────────
+
+const lookups = 10_000
+
+func BenchmarkLookup(b *testing.B) {
+	for _, n := range sizes {
+		ids := make([]uint32, lookups)
+		r := rand.New(rand.NewSource(42))
+		for i := range ids {
+			ids[i] = uint32(r.Intn(n))
 		}
-		sinkInt = total
+		b.Run(fmt.Sprintf("map/%d", n), func(b *testing.B) {
+			index := make(map[uint32]int, n)
+			for i := range n {
+				index[uint32(i)] = i
+			}
+			for b.Loop() {
+				sink = findAllMap(index, ids)
+			}
+		})
+		b.Run(fmt.Sprintf("sparse/%d", n), func(b *testing.B) {
+			var index SparseSet
+			for i := range n {
+				index.Add(uint32(i))
+			}
+			for b.Loop() {
+				sink = findAllSparse(&index, ids)
+			}
+		})
 	}
 }
 
-func randomIDs(n int) []uint32 {
-	r := rand.New(rand.NewSource(42))
-	ids := make([]uint32, n)
-	for i := range ids {
-		ids[i] = uint32(r.Intn(n))
+func findAllMap(index map[uint32]int, ids []uint32) int {
+	total := 0
+	for _, id := range ids {
+		if i, ok := index[id]; ok {
+			total += i
+		}
 	}
-	return ids
+	return total
 }
 
-// ── Correctness: the three approaches must agree ─────────────
+func findAllSparse(index *SparseSet, ids []uint32) int {
+	total := 0
+	for _, id := range ids {
+		if i, ok := index.Index(id); ok {
+			total += i
+		}
+	}
+	return total
+}
 
-func TestApproachesAgree(t *testing.T) {
+// BenchmarkSpawnDespawn removes one entity from the middle and adds a new one.
+func BenchmarkSpawnDespawn(b *testing.B) {
+	w := newTestWorld(10_000)
+	i := 0
+	for b.Loop() {
+		i = (i + 7919) % len(w.Positions)
+		w.Despawn(w.At(i))
+		w.Spawn(Position{}, Velocity{X: 1, Y: 0.5}, Health{50, 100}, Sprite{})
+	}
+}
+
+// ── Correctness: every layout must give the same answer ──────
+
+func TestLayoutsAgree(t *testing.T) {
 	const n = 100
-	slice := NewSliceWorld(n)
-	mp := NewMapWorld(n)
-	dense := NewDenseWorld(n)
-
-	for i := 0; i < 10; i++ {
+	slice, maps, structs, dense := NewSliceWorld(n), NewMapWorld(n), NewStructWorld(n), NewDenseWorld(n)
+	for range 10 {
 		MoveSlice(slice)
-		MoveMap(mp)
+		MoveMap(maps)
+		MoveStructs(structs)
 		MoveDense(dense)
 	}
-
-	var slicePos *Position
-	for _, c := range slice[7].Components {
-		if p, ok := c.(*Position); ok {
-			slicePos = p
+	for i := range n {
+		want := Position{X: float64(i) + 10, Y: float64(i) + 5}
+		got := []Position{
+			*slice[i].Components[2].(*Position),
+			*maps[i].Components[KindPosition].(*Position),
+			structs[i].Position,
+			dense.Positions[i],
+		}
+		for layout, p := range got {
+			if p != want {
+				t.Fatalf("entity %d, layout %d: %v, want %v", i, layout+1, p, want)
+			}
 		}
 	}
-	mapPos := mp[7].Components[KindPosition].(*Position)
-	densePos := dense.Positions[7]
+	if CountHurtStructs(structs) != n || CountHurtDense(dense) != n {
+		t.Fatal("the two CountHurt do not agree")
+	}
+}
 
-	if *slicePos != *mapPos || *mapPos != densePos {
-		t.Fatalf("mismatch: slice=%v map=%v dense=%v", *slicePos, *mapPos, densePos)
+// TestHeapFootprint prints how much live memory each layout needs.
+// Run it with: go test -run TestHeapFootprint -v
+func TestHeapFootprint(t *testing.T) {
+	const n = 100_000
+	measure := func(name string, build func() any) {
+		var before, after runtime.MemStats
+		runtime.GC()
+		runtime.GC() // the second one finishes what the first one started
+		runtime.ReadMemStats(&before)
+		world := build()
+		runtime.GC()
+		runtime.ReadMemStats(&after)
+		used := after.HeapAlloc - before.HeapAlloc
+		t.Logf("%-10s %6.2f MB  %6.1f bytes per entity  %7d objects", name,
+			float64(used)/(1024*1024), float64(used)/n, int64(after.HeapObjects)-int64(before.HeapObjects))
+		runtime.KeepAlive(world)
 	}
-	if densePos.X != float64(7)+10 {
-		t.Fatalf("unexpected X: %v", densePos.X)
-	}
+	measure("interfaces", func() any { return NewSliceWorld(n) })
+	measure("map", func() any { return NewMapWorld(n) })
+	measure("structs", func() any { return NewStructWorld(n) })
+	measure("dense", func() any { return NewDenseWorld(n) })
 }
