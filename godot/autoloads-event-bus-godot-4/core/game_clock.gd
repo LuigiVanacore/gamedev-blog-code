@@ -12,7 +12,7 @@ const DAY_START := 6 * 60
 const DAY_END := 24 * 60
 const SECONDS_PER_MINUTE := 0.6
 
-## Counts from 1 and never resets.
+## Counts from 1.
 var day := 1
 ## Minutes since midnight.
 var minute := DAY_START
