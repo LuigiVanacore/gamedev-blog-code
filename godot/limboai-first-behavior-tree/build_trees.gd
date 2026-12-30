@@ -1,6 +1,6 @@
 extends SceneTree
-## Builds the behavior tree of this example. You can also build it by hand in the
-## LimboAI editor: this script only makes it easy to reproduce.
+## Builds the behavior trees of this example. You can also build them by hand in the
+## LimboAI editor: this script only makes them easy to reproduce.
 ##   godot --headless --path . --script res://build_trees.gd
 
 
@@ -9,12 +9,21 @@ func _init() -> void:
 
 
 func _run() -> void:
+	_save("wander", _wander())
+	_save("villager", _add(BTDynamicSelector.new(), [
+		_add(BTSequence.new(), [
+			_task("player/player_is_close"), _task("player/look_at_player")]),
+		_wander()]))
+	_save("go_to_point", _task("navigation/go_to_point"))
+	quit()
+
+
+func _wander() -> BTTask:
 	var wait := BTRandomWait.new()
 	wait.min_duration = 1.0
 	wait.max_duration = 3.0
-	_save("wander", _add(BTSequence.new(), [
-		wait, _task("wander/pick_free_cell"), _task("wander/walk_to_cell")]))
-	quit()
+	return _add(BTSequence.new(), [
+		wait, _task("wander/pick_free_cell"), _task("wander/walk_to_cell")])
 
 
 func _task(path: String) -> BTTask:

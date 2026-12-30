@@ -3,8 +3,16 @@ config_version=5
 [application]
 
 config/name="Wandering Villager"
-run/main_scene="res://wander/villager.tscn"
+run/main_scene="res://town/town.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=352
+window/size/window_width_override=1280
+window/size/window_height_override=704
+window/stretch/mode="canvas_items"
 
 [rendering]
 

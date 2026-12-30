@@ -1,0 +1,33 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/player/player_is_close.gd" id="1_73fji"]
+[ext_resource type="Script" path="res://ai/tasks/player/look_at_player.gd" id="2_dvxgr"]
+[ext_resource type="Script" path="res://ai/tasks/wander/pick_free_cell.gd" id="3_nbs8t"]
+[ext_resource type="Script" path="res://ai/tasks/wander/walk_to_cell.gd" id="4_rl4ea"]
+
+[sub_resource type="BTCondition" id="BTCondition_4najr"]
+script = ExtResource("1_73fji")
+
+[sub_resource type="BTAction" id="BTAction_a2430"]
+script = ExtResource("2_dvxgr")
+
+[sub_resource type="BTSequence" id="BTSequence_p1ld6"]
+children = [SubResource("BTCondition_4najr"), SubResource("BTAction_a2430")]
+
+[sub_resource type="BTRandomWait" id="BTRandomWait_24p47"]
+max_duration = 3.0
+
+[sub_resource type="BTAction" id="BTAction_hjt7y"]
+script = ExtResource("3_nbs8t")
+
+[sub_resource type="BTAction" id="BTAction_dbweq"]
+script = ExtResource("4_rl4ea")
+
+[sub_resource type="BTSequence" id="BTSequence_8srew"]
+children = [SubResource("BTRandomWait_24p47"), SubResource("BTAction_hjt7y"), SubResource("BTAction_dbweq")]
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_2sdxx"]
+children = [SubResource("BTSequence_p1ld6"), SubResource("BTSequence_8srew")]
+
+[resource]
+root_task = SubResource("BTDynamicSelector_2sdxx")
