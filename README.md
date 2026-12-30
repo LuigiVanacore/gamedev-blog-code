@@ -8,7 +8,7 @@ with the commands to run it.
 
 | Folder | Article | What is inside |
 | --- | --- | --- |
-| [`why-go-for-game-development`](go/why-go-for-game-development/) | [Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
+| [`why-go-for-game-development`](go/why-go-for-game-development/) | [Is Go Good for Game Development? Where It Fits](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
 | [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player and a fixed timestep |
 | [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | [Sprites and Frame Animation in Ebitengine](https://luigivanacore.com/go/sprites-animation-ebitengine/) | cut a sheet, animate it, turn it around |
 | [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | [Infinite Tilemaps and a Camera in Ebitengine](https://luigivanacore.com/go/infinite-tilemap-camera-ebitengine/) | a map without borders and a camera that follows |

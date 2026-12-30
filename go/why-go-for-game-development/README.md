@@ -1,6 +1,6 @@
-# Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)
+# Is Go Good for Game Development? Where It Fits
 
-Code for the article [Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)](https://luigivanacore.com/go/why-go-for-game-development/).
+Code for the article [Is Go Good for Game Development? Where It Fits](https://luigivanacore.com/go/why-go-for-game-development/).
 
 Moves 20,000 entities for 3,600 frames, with nothing, 64 KB and 1 MB of garbage per frame,
 and prints the GC cycles and the pauses.
