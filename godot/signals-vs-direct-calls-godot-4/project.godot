@@ -2,6 +2,18 @@ config_version=5
 
 [application]
 
-config/name="Signal Checks"
-run/main_scene="res://verify.tscn"
-config/features=PackedStringArray("4.7")
+config/name="Signals or Calls"
+run/main_scene="res://arena/arena.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
