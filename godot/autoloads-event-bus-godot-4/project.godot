@@ -3,12 +3,26 @@ config_version=5
 [application]
 
 config/name="Autoload Examples"
-run/main_scene="res://verify.tscn"
-config/features=PackedStringArray("4.7")
+run/main_scene="res://maps/title.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 EventBus="*res://core/event_bus.gd"
 GameClock="*res://core/game_clock.gd"
+SceneRouter="*res://core/scene_router.tscn"
+GameState="*res://core/game_state.gd"
 First="*res://checks/first.gd"
 Second="*res://checks/second.gd"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
