@@ -14,6 +14,8 @@ with the commands to run it.
 | [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | [Infinite Tilemaps and a Camera in Ebitengine](https://luigivanacore.com/go/infinite-tilemap-camera-ebitengine/) | a map without borders, a camera, digging and zoom |
 | [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | [Collision Detection in Ebitengine, Without a Library](https://luigivanacore.com/go/collision-detection-ebitengine/) | circles, layers, walls and shots that go through |
 | [`ecs-in-go-dense-arrays-vs-interfaces`](go/ecs-in-go-dense-arrays-vs-interfaces/) | [ECS in Go: Dense Arrays vs Interfaces, Benchmarked](https://luigivanacore.com/go/ecs-in-go-dense-arrays-vs-interfaces/) | four ways to store components, and a small world |
+| [`go-garbage-collector-frame-budget`](go/go-garbage-collector-frame-budget/) | [The Go Garbage Collector and Your Frame Budget](https://luigivanacore.com/go/go-garbage-collector-frame-budget/) | `GOGC`, `GOMEMLIMIT`, pointers in the live heap, a garbage meter |
+| [`go-game-webassembly`](go/go-game-webassembly/) | [Ship a Go Game to the Browser with WebAssembly](https://luigivanacore.com/go/go-game-webassembly/) | a small arena for the browser, with sound, touch and a saved score |
 
 ## Godot 4
 
