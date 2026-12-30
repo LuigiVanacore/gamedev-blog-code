@@ -10,9 +10,9 @@ with the commands to run it.
 | --- | --- | --- |
 | [`why-go-for-game-development`](go/why-go-for-game-development/) | [Why Go Is a Surprisingly Good Language for Games (And Where It Isn't)](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
 | [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player and a fixed timestep |
-| [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | Sprites and Frame Animation in Ebitengine (not online yet) | cut a sheet, animate it, turn it around |
-| [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | Infinite Tilemaps and a Camera in Ebitengine (not online yet) | a map without borders and a camera that follows |
-| [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | Collision Detection in Ebitengine, Without a Library (not online yet) | circles, layers, pushing and fast shots |
+| [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | [Sprites and Frame Animation in Ebitengine](https://luigivanacore.com/go/sprites-animation-ebitengine/) | cut a sheet, animate it, turn it around |
+| [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | [Infinite Tilemaps and a Camera in Ebitengine](https://luigivanacore.com/go/infinite-tilemap-camera-ebitengine/) | a map without borders and a camera that follows |
+| [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | [Collision Detection in Ebitengine, Without a Library](https://luigivanacore.com/go/collision-detection-ebitengine/) | circles, layers, pushing and fast shots |
 | [`ecs-in-go-dense-arrays-vs-interfaces`](go/ecs-in-go-dense-arrays-vs-interfaces/) | [ECS in Go: Dense Arrays vs Interfaces, Benchmarked](https://luigivanacore.com/go/ecs-in-go-dense-arrays-vs-interfaces/) | three ways to store components |
 
 ## Godot 4

@@ -1,6 +1,6 @@
 # Collision Detection in Ebitengine, Without a Library
 
-Code for the article "Collision Detection in Ebitengine, Without a Library", not online yet.
+Code for the article [Collision Detection in Ebitengine, Without a Library](https://luigivanacore.com/go/collision-detection-ebitengine/).
 
 A small arena: the hero shoots the nearest slime by itself. Hold **C** to see the circles.
 

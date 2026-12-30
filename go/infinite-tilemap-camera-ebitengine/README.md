@@ -1,6 +1,6 @@
 # Infinite Tilemaps and a Camera in Ebitengine
 
-Code for the article "Infinite Tilemaps and a Camera in Ebitengine", not online yet.
+Code for the article [Infinite Tilemaps and a Camera in Ebitengine](https://luigivanacore.com/go/infinite-tilemap-camera-ebitengine/).
 
 An 8x8 pattern of tiles that repeats forever, and a camera that follows the hero.
 
