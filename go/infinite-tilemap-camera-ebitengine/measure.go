@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image/color"
 	"log"
+	"math"
 	"os"
 	"time"
 
@@ -101,10 +102,11 @@ func countGaps(screen *ebiten.Image) {
 	sheet.Fill(color.White)
 	tile := cutRow(sheet, 0, 4, frameSize)[1]
 	pixels := make([]byte, 4*screenWidth*screenHeight)
+	view := ebiten.NewImage(screenWidth, screenHeight)
 
 	for name, filter := range map[string]ebiten.Filter{"nearest": ebiten.FilterNearest, "linear": ebiten.FilterLinear} {
 		for _, zoom := range []float64{1, 1.3, 1.5, 2} {
-			worst := 0
+			worst, worstView := 0, 0
 			for step := range 20 {
 				offset := float64(step) / 20
 				screen.Fill(color.RGBA{0xff, 0, 0xff, 0xff})
@@ -116,17 +118,37 @@ func countGaps(screen *ebiten.Image) {
 						screen.DrawImage(tile, op)
 					}
 				}
-				screen.ReadPixels(pixels)
-				gaps := 0
-				for i := 1; i < len(pixels); i += 4 { // the green of each pixel
-					if pixels[i] != 0xff {
-						gaps++
+				worst = max(worst, notWhite(screen, pixels))
+
+				// The same tiles on whole pixels of an image, and one zoom.
+				screen.Fill(color.RGBA{0xff, 0, 0xff, 0xff})
+				view.Clear()
+				for row := -2; row < 20; row++ {
+					for col := -2; col < 25; col++ {
+						op := &ebiten.DrawImageOptions{}
+						op.GeoM.Translate(math.Floor(float64(col*frameSize)-offset), math.Floor(float64(row*frameSize)-offset))
+						view.DrawImage(tile, op)
 					}
 				}
-				worst = max(worst, gaps)
+				op := &ebiten.DrawImageOptions{Filter: filter}
+				op.GeoM.Scale(zoom, zoom)
+				screen.DrawImage(view, op)
+				worstView = max(worstView, notWhite(screen, pixels))
 			}
-			fmt.Printf("%-8s zoom %.1f: up to %d of %d pixels show the background\n",
-				name, zoom, worst, screenWidth*screenHeight)
+			fmt.Printf("%-8s zoom %.1f: up to %d of %d pixels show the background, %d with one image\n",
+				name, zoom, worst, screenWidth*screenHeight, worstView)
 		}
 	}
+}
+
+// notWhite looks at the green of each pixel, which the background does not have.
+func notWhite(screen *ebiten.Image, pixels []byte) int {
+	screen.ReadPixels(pixels)
+	count := 0
+	for i := 1; i < len(pixels); i += 4 {
+		if pixels[i] != 0xff {
+			count++
+		}
+	}
+	return count
 }
