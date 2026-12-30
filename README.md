@@ -22,11 +22,11 @@ with the commands to run it.
 | [`does-static-typing-make-gdscript-faster`](godot/does-static-typing-make-gdscript-faster/) | [Does Static Typing Make GDScript Faster? I Measured It](https://luigivanacore.com/godot/does-static-typing-make-gdscript-faster/) | GDScript benchmarks: types, arrays, signals, nodes |
 | [`signals-vs-direct-calls-godot-4`](godot/signals-vs-direct-calls-godot-4/) | [Signals vs Direct Calls in Godot 4: A Decision Rule](https://luigivanacore.com/godot/signals-vs-direct-calls-godot-4/) | what happens with double connections and wrong types |
 | [`state-machines-godot-4`](godot/state-machines-godot-4/) | [State Machines in Godot 4 Without a Plugin](https://luigivanacore.com/godot/state-machines-godot-4/) | a node-based state machine with a test |
-| [`autoloads-event-bus-godot-4`](godot/autoloads-event-bus-godot-4/) | [Godot 4 Autoloads: What Deserves to Be Global?](https://luigivanacore.com/godot/autoloads-event-bus-godot-4/) | an event bus, a game clock and their checks |
-| [`custom-resources-godot-4`](godot/custom-resources-godot-4/) | [Custom Resources in Godot 4 Without Shared-State Bugs](https://luigivanacore.com/godot/custom-resources-godot-4/) | shared definitions, separate state, copies |
+| [`autoloads-event-bus-godot-4`](godot/autoloads-event-bus-godot-4/) | [Godot 4 Autoloads: What Deserves to Be Global?](https://luigivanacore.com/godot/autoloads-event-bus-godot-4/) | a small farm with an event bus, a clock, a fade and a new game |
+| [`custom-resources-godot-4`](godot/custom-resources-godot-4/) | [Custom Resources in Godot 4 Without Shared-State Bugs](https://luigivanacore.com/godot/custom-resources-godot-4/) | shared species, one object per monster, a room to play in, copies |
 | [`limboai-first-behavior-tree`](godot/limboai-first-behavior-tree/) | [LimboAI in Godot 4: Your First Behavior Tree](https://luigivanacore.com/godot/limboai-first-behavior-tree/) | a villager that wanders |
 | [`limboai-state-machine-or-behavior-tree`](godot/limboai-state-machine-or-behavior-tree/) | [LimboAI: State Machine or Behavior Tree?](https://luigivanacore.com/godot/limboai-state-machine-or-behavior-tree/) | the same guard with three trees and one state machine |
-| [`turn-based-ai-godot-limboai`](godot/turn-based-ai-godot-limboai/) | [Turn-Based Enemy AI in Godot with LimboAI](https://luigivanacore.com/godot/turn-based-ai-godot-limboai/) | easy, normal and hard enemies, played 2,000 times |
+| [`turn-based-ai-godot-limboai`](godot/turn-based-ai-godot-limboai/) | [Turn-Based Enemy AI in Godot with LimboAI](https://luigivanacore.com/godot/turn-based-ai-godot-limboai/) | a battle to play, four enemies, 2,000 simulated fights |
 | [`unit-testing-godot-4-gut`](godot/unit-testing-godot-4-gut/) | [Unit Testing a Godot 4 Game with GUT](https://luigivanacore.com/godot/unit-testing-godot-4-gut/) | a battle, its 14 tests and the workflow that runs them |
 
 ## Java
