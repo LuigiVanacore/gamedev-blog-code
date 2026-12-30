@@ -1,6 +1,6 @@
 # LimboAI in Godot 4: Your First Behavior Tree
 
-Code for the article "LimboAI in Godot 4: Your First Behavior Tree", not online yet.
+Code for the article [LimboAI in Godot 4: Your First Behavior Tree](https://luigivanacore.com/godot/limboai-first-behavior-tree/).
 
 A villager that waits, picks a free cell and walks to it.
 

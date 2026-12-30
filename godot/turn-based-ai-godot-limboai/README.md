@@ -1,6 +1,6 @@
 # Turn-Based Enemy AI in Godot with LimboAI
 
-Code for the article "Turn-Based Enemy AI in Godot with LimboAI", not online yet.
+Code for the article [Turn-Based Enemy AI in Godot with LimboAI](https://luigivanacore.com/godot/turn-based-ai-godot-limboai/).
 
 Three behavior trees that choose a command once per turn, and a simulation that lets them fight.
 

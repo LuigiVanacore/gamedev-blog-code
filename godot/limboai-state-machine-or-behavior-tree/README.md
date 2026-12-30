@@ -1,6 +1,6 @@
 # LimboAI: State Machine or Behavior Tree?
 
-Code for the article "LimboAI: State Machine or Behavior Tree?", not online yet.
+Code for the article [LimboAI: State Machine or Behavior Tree?](https://luigivanacore.com/godot/limboai-state-machine-or-behavior-tree/).
 
 A guard that must react when it sees the player and stop when it loses them.
 
