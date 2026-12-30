@@ -7,6 +7,7 @@ const MAX_MOVES := 4
 
 @export var id: StringName
 @export var display_name: String
+@export var picture: Texture2D
 @export_range(1, 200) var base_hp := 45
 @export_range(1, 200) var base_attack := 45
 @export var learnset: Array[LearnedMove]

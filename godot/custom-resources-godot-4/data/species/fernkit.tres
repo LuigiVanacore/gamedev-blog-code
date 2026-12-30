@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://learned_move.gd" id="2"]
 [ext_resource type="Resource" path="res://data/moves/bump.tres" id="3"]
 [ext_resource type="Resource" path="res://data/moves/leaf_slash.tres" id="4"]
+[ext_resource type="Texture2D" path="res://art/fernkit.png" id="5"]
 
 [sub_resource type="Resource" id="learn_1"]
 script = ExtResource("2")
@@ -18,5 +19,6 @@ move = ExtResource("4")
 script = ExtResource("1")
 id = &"fernkit"
 display_name = "Fernkit"
+picture = ExtResource("5")
 base_hp = 50
 learnset = Array[ExtResource("2")]([SubResource("learn_1"), SubResource("learn_2")])
