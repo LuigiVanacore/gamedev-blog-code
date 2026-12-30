@@ -31,6 +31,12 @@ with the commands to run it.
 | [`turn-based-ai-godot-limboai`](godot/turn-based-ai-godot-limboai/) | [Turn-Based Enemy AI in Godot with LimboAI](https://luigivanacore.com/godot/turn-based-ai-godot-limboai/) | a battle to play, four enemies, 2,000 simulated fights |
 | [`unit-testing-godot-4-gut`](godot/unit-testing-godot-4-gut/) | [Unit Testing a Godot 4 Game with GUT](https://luigivanacore.com/godot/unit-testing-godot-4-gut/) | a battle, its 14 tests and the workflow that runs them |
 
+## Rust
+
+| Folder | Article | What is inside |
+| --- | --- | --- |
+| [`why-rust-games-use-ecs`](rust/why-rust-games-use-ecs/) | [Why Rust Games Use an ECS: A Borrow Checker Story](https://luigivanacore.com/rust/why-rust-games-use-ecs/) | from a compiler error to a small ECS, in four steps |
+
 ## Java
 
 | Folder | Article | What is inside |
