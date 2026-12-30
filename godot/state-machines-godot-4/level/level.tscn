@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://character/enum_player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://character/player.tscn" id="2"]
+
+[sub_resource type="RectangleShape2D" id="floor"]
+size = Vector2(640, 40)
+
+[sub_resource type="RectangleShape2D" id="ledge"]
+size = Vector2(300, 80)
+
+[node name="Level" type="Node2D"]
+
+[node name="Ground" type="StaticBody2D" parent="."]
+
+[node name="Floor" type="CollisionShape2D" parent="Ground"]
+position = Vector2(320, 340)
+shape = SubResource("floor")
+
+[node name="Ledge" type="CollisionShape2D" parent="Ground"]
+position = Vector2(150, 280)
+shape = SubResource("ledge")
+
+[node name="FloorColor" type="ColorRect" parent="."]
+offset_top = 320.0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.21, 0.23, 0.26, 1)
+
+[node name="LedgeColor" type="ColorRect" parent="."]
+offset_top = 240.0
+offset_right = 300.0
+offset_bottom = 320.0
+color = Color(0.21, 0.23, 0.26, 1)
+
+[node name="EnumPlayer" parent="." instance=ExtResource("1")]
+position = Vector2(80, 240)
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(160, 240)
