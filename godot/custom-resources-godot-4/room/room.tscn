@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://room/monster_view.tscn" id="1"]
+[ext_resource type="Resource" path="res://data/species/fernkit.tres" id="2"]
+[ext_resource type="Resource" path="res://data/species/pipwing.tres" id="3"]
+
+[node name="Room" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Monsters" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 36
+
+[node name="First" parent="Monsters" instance=ExtResource("1")]
+layout_mode = 2
+species = ExtResource("2")
+
+[node name="Second" parent="Monsters" instance=ExtResource("1")]
+layout_mode = 2
+species = ExtResource("2")
+
+[node name="Third" parent="Monsters" instance=ExtResource("1")]
+layout_mode = 2
+species = ExtResource("3")
+level = 8
