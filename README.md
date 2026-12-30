@@ -9,10 +9,10 @@ with the commands to run it.
 | Folder | Article | What is inside |
 | --- | --- | --- |
 | [`why-go-for-game-development`](go/why-go-for-game-development/) | [Is Go Good for Game Development? Where It Fits](https://luigivanacore.com/go/why-go-for-game-development/) | what garbage in every frame costs |
-| [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player and a fixed timestep |
-| [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | [Sprites and Frame Animation in Ebitengine](https://luigivanacore.com/go/sprites-animation-ebitengine/) | cut a sheet, animate it, turn it around |
-| [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | [Infinite Tilemaps and a Camera in Ebitengine](https://luigivanacore.com/go/infinite-tilemap-camera-ebitengine/) | a map without borders and a camera that follows |
-| [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | [Collision Detection in Ebitengine, Without a Library](https://luigivanacore.com/go/collision-detection-ebitengine/) | circles, layers, pushing and fast shots |
+| [`first-game-loop-ebitengine`](go/first-game-loop-ebitengine/) | [Your First Game Loop in Ebitengine](https://luigivanacore.com/go/first-game-loop-ebitengine/) | a window, a player, a fixed timestep and debug text |
+| [`sprites-animation-ebitengine`](go/sprites-animation-ebitengine/) | [Sprites and Frame Animation in Ebitengine](https://luigivanacore.com/go/sprites-animation-ebitengine/) | cut a sheet, animate it, four directions and an attack |
+| [`infinite-tilemap-camera-ebitengine`](go/infinite-tilemap-camera-ebitengine/) | [Infinite Tilemaps and a Camera in Ebitengine](https://luigivanacore.com/go/infinite-tilemap-camera-ebitengine/) | a map without borders, a camera, digging and zoom |
+| [`collision-detection-ebitengine`](go/collision-detection-ebitengine/) | [Collision Detection in Ebitengine, Without a Library](https://luigivanacore.com/go/collision-detection-ebitengine/) | circles, layers, walls and shots that go through |
 | [`ecs-in-go-dense-arrays-vs-interfaces`](go/ecs-in-go-dense-arrays-vs-interfaces/) | [ECS in Go: Dense Arrays vs Interfaces, Benchmarked](https://luigivanacore.com/go/ecs-in-go-dense-arrays-vs-interfaces/) | three ways to store components |
 
 ## Godot 4
