@@ -2,9 +2,14 @@ package main
 
 import (
 	_ "embed"
+	"image"
+	"image/color"
 	"log"
+	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 const (
@@ -43,12 +48,15 @@ var groundPattern = [][]int{
 }
 
 type Game struct {
-	x, y       float64 // the middle of the feet
+	x, y       float64 // the middle of the feet, in the world
 	faceLeft   bool
 	idle, walk *Animation
 	animator   Animator
-	ground     *Tilemap
-	camera     Camera
+
+	ground *Tilemap
+	camera Camera
+	cursor image.Point   // the cell under the mouse
+	view   *ebiten.Image // what the camera sees, before the zoom
 }
 
 func NewGame() (*Game, error) {
@@ -60,21 +68,28 @@ func NewGame() (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Game{
-		ground: &Tilemap{tiles: cutRow(tiles, 0, 4, frameSize), tileSize: frameSize, pattern: groundPattern},
-		camera: Camera{X: -screenWidth / 2, Y: -screenHeight / 2, Width: screenWidth, Height: screenHeight},
-		idle:   &Animation{Frames: cutRow(sheet, 0, 2, frameSize), FrameTime: 0.5},
-		walk:   &Animation{Frames: cutRow(sheet, 1, 4, frameSize), FrameTime: 0.12},
-	}, nil
+	g := &Game{
+		idle: &Animation{Frames: cutRow(sheet, 0, 2, frameSize), FrameTime: 0.5},
+		walk: &Animation{Frames: cutRow(sheet, 1, 4, frameSize), FrameTime: 0.12},
+		ground: &Tilemap{
+			tiles:    cutRow(tiles, 0, 4, frameSize),
+			tileSize: frameSize,
+			pattern:  groundPattern,
+			changed:  map[image.Point]int{},
+		},
+		view: ebiten.NewImage(screenWidth, screenHeight),
+	}
+	g.camera.SetZoom(1) // also sets its size, with (0, 0) in the middle
+	return g, nil
 }
 
 func (g *Game) Update() error {
 	dt := 1.0 / float64(ebiten.TPS())
 
+	// 1. The player moves.
 	dx, dy := direction()
 	g.x += dx * playerSpeed * dt
 	g.y += dy * playerSpeed * dt
-
 	if dx != 0 {
 		g.faceLeft = dx < 0
 	}
@@ -84,40 +99,41 @@ func (g *Game) Update() error {
 		g.animator.Play(g.idle)
 	}
 	g.animator.Update(dt)
+
+	// 2. The camera goes after the player.
+	if inpututil.IsKeyJustPressed(ebiten.KeyZ) {
+		g.camera.SetZoom(math.Mod(g.camera.Zoom, 3) + 1) // 1, 2, 3, 1...
+	}
 	g.camera.Follow(g.x, g.y, cameraSharpness, dt)
+
+	// 3. The mouse, now that the camera is in its final place.
+	g.cursor = g.ground.cellAt(g.camera.ToWorld(ebiten.CursorPosition()))
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+		g.ground.changed[g.cursor] = path
+	}
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
+		delete(g.ground.changed, g.cursor)
+	}
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	g.ground.Draw(screen, &g.camera)
-	x, y := g.camera.ToScreen(g.x, g.y)
-	drawSprite(screen, g.animator.Frame(), x, y, g.faceLeft)
+	g.ground.Draw(g.view, &g.camera)
+
+	x, y := g.camera.ToScreen(float64(g.cursor.X*frameSize), float64(g.cursor.Y*frameSize))
+	vector.StrokeRect(g.view, float32(x)+0.5, float32(y)+0.5, frameSize-1, frameSize-1,
+		1, color.White, false)
+
+	x, y = g.camera.ToScreen(g.x, g.y)
+	drawSprite(g.view, g.animator.Frame(), x, y, g.faceLeft)
+
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Scale(g.camera.Zoom, g.camera.Zoom)
+	screen.DrawImage(g.view, op)
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return screenWidth, screenHeight
-}
-
-// direction reads the arrow keys and WASD. Diagonals have length 1 too.
-func direction() (dx, dy float64) {
-	if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) || ebiten.IsKeyPressed(ebiten.KeyA) {
-		dx--
-	}
-	if ebiten.IsKeyPressed(ebiten.KeyArrowRight) || ebiten.IsKeyPressed(ebiten.KeyD) {
-		dx++
-	}
-	if ebiten.IsKeyPressed(ebiten.KeyArrowUp) || ebiten.IsKeyPressed(ebiten.KeyW) {
-		dy--
-	}
-	if ebiten.IsKeyPressed(ebiten.KeyArrowDown) || ebiten.IsKeyPressed(ebiten.KeyS) {
-		dy++
-	}
-	if dx != 0 && dy != 0 {
-		const invSqrt2 = 0.7071067811865476
-		dx *= invSqrt2
-		dy *= invSqrt2
-	}
-	return dx, dy
 }
 
 func main() {

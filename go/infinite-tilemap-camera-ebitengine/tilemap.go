@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -10,7 +11,8 @@ import (
 type Tilemap struct {
 	tiles    []*ebiten.Image
 	tileSize int
-	pattern  [][]int // pattern[row][col] is an index into tiles
+	pattern  [][]int             // pattern[row][col] is an index into tiles
+	changed  map[image.Point]int // only the cells that differ from the pattern
 }
 
 // wrap brings any number into 0..n-1. The % of Go keeps the sign: -1 % 8 is -1.
@@ -20,6 +22,9 @@ func wrap(v, n int) int {
 
 // tileAt returns the tile of a cell. Every cell exists, even the negative ones.
 func (m *Tilemap) tileAt(col, row int) int {
+	if tile, ok := m.changed[image.Pt(col, row)]; ok {
+		return tile
+	}
 	line := m.pattern[wrap(row, len(m.pattern))]
 	tile := line[wrap(col, len(line))]
 	if tile == grass && cellHash(col, row)%19 == 0 {
@@ -42,7 +47,14 @@ func visibleCells(start float64, length, tileSize int) (first, last int) {
 	return first, last
 }
 
-func (m *Tilemap) Draw(screen *ebiten.Image, cam *Camera) {
+// cellAt returns the cell under a point of the world.
+func (m *Tilemap) cellAt(x, y float64) image.Point {
+	size := float64(m.tileSize)
+	return image.Pt(int(math.Floor(x/size)), int(math.Floor(y/size)))
+}
+
+// Draw draws the cells that the camera sees, and no others.
+func (m *Tilemap) Draw(view *ebiten.Image, cam *Camera) {
 	firstCol, lastCol := visibleCells(cam.X, cam.Width, m.tileSize)
 	firstRow, lastRow := visibleCells(cam.Y, cam.Height, m.tileSize)
 
@@ -52,7 +64,7 @@ func (m *Tilemap) Draw(screen *ebiten.Image, cam *Camera) {
 			x, y := cam.ToScreen(float64(col*m.tileSize), float64(row*m.tileSize))
 			op.GeoM.Reset()
 			op.GeoM.Translate(x, y)
-			screen.DrawImage(m.tiles[m.tileAt(col, row)], op)
+			view.DrawImage(m.tiles[m.tileAt(col, row)], op)
 		}
 	}
 }
