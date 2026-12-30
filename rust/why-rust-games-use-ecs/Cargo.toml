@@ -1,0 +1,7 @@
+[package]
+name = "why-rust-games-use-ecs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# No dependencies: everything in the article is the standard library.
