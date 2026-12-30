@@ -17,6 +17,14 @@ func _run() -> void:
 		_task("battle/finishing_move"),
 		_add(BTSequence.new(), [_task("battle/hp_below"), _task("battle/use_potion")]),
 		_task("battle/strongest_move")]))
+	# Plays with you while it is healthy, then fights like hard.
+	var hurt := _task("battle/hp_below")
+	hurt.set(&"ratio", 0.6)
+	_save("proud", _add(BTSelector.new(), [
+		_add(BTSequence.new(), [_add(BTInvert.new(), [hurt]), _task("battle/random_move")]),
+		_task("battle/finishing_move"),
+		_add(BTSequence.new(), [_task("battle/hp_below"), _task("battle/use_potion")]),
+		_task("battle/strongest_move")]))
 	quit()
 
 

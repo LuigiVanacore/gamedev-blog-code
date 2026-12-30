@@ -1,0 +1,41 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/battle/hp_below.gd" id="1_yskat"]
+[ext_resource type="Script" path="res://ai/tasks/battle/random_move.gd" id="2_ojkea"]
+[ext_resource type="Script" path="res://ai/tasks/battle/finishing_move.gd" id="3_mcla2"]
+[ext_resource type="Script" path="res://ai/tasks/battle/use_potion.gd" id="4_2m7y2"]
+[ext_resource type="Script" path="res://ai/tasks/battle/strongest_move.gd" id="5_h7tsr"]
+
+[sub_resource type="BTCondition" id="BTCondition_k6jax"]
+script = ExtResource("1_yskat")
+ratio = 0.6
+
+[sub_resource type="BTInvert" id="BTInvert_gi0ef"]
+children = [SubResource("BTCondition_k6jax")]
+
+[sub_resource type="BTAction" id="BTAction_ykrl6"]
+script = ExtResource("2_ojkea")
+
+[sub_resource type="BTSequence" id="BTSequence_nkx1b"]
+children = [SubResource("BTInvert_gi0ef"), SubResource("BTAction_ykrl6")]
+
+[sub_resource type="BTAction" id="BTAction_et5eq"]
+script = ExtResource("3_mcla2")
+
+[sub_resource type="BTCondition" id="BTCondition_gibpb"]
+script = ExtResource("1_yskat")
+
+[sub_resource type="BTAction" id="BTAction_buiyg"]
+script = ExtResource("4_2m7y2")
+
+[sub_resource type="BTSequence" id="BTSequence_4ur6l"]
+children = [SubResource("BTCondition_gibpb"), SubResource("BTAction_buiyg")]
+
+[sub_resource type="BTAction" id="BTAction_xi7uq"]
+script = ExtResource("5_h7tsr")
+
+[sub_resource type="BTSelector" id="BTSelector_0x1sy"]
+children = [SubResource("BTSequence_nkx1b"), SubResource("BTAction_et5eq"), SubResource("BTSequence_4ur6l"), SubResource("BTAction_xi7uq")]
+
+[resource]
+root_task = SubResource("BTSelector_0x1sy")
