@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://battle/arena.gd" id="1"]
+[ext_resource type="Script" path="res://battle/turn_ai.gd" id="2"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/hard.tres" id="3"]
+[ext_resource type="Texture2D" path="res://art/slime.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/otter.png" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="back"]
+bg_color = Color(0.09, 0.1, 0.13, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.44, 0.81, 0.49, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Arena" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+enemy_tree = ExtResource("3")
+
+[node name="TurnAI" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="PlayerName" type="Label" parent="."]
+offset_left = 48.0
+offset_top = 24.0
+offset_right = 248.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 18
+text = "Otter · water"
+
+[node name="PlayerHealth" type="ProgressBar" parent="."]
+offset_left = 48.0
+offset_top = 58.0
+offset_right = 248.0
+offset_bottom = 74.0
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("fill")
+step = 1.0
+value = 100.0
+show_percentage = false
+
+[node name="EnemyName" type="Label" parent="."]
+offset_left = 392.0
+offset_top = 24.0
+offset_right = 592.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 18
+text = "Slime · fire"
+
+[node name="EnemyHealth" type="ProgressBar" parent="."]
+offset_left = 392.0
+offset_top = 58.0
+offset_right = 592.0
+offset_bottom = 74.0
+theme_override_styles/background = SubResource("back")
+theme_override_styles/fill = SubResource("fill")
+step = 1.0
+value = 100.0
+show_percentage = false
+
+[node name="Player" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(148, 164)
+scale = Vector2(8, 8)
+texture = ExtResource("5")
+
+[node name="Enemy" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(492, 164)
+scale = Vector2(8, 8)
+texture = ExtResource("4")
+
+[node name="Story" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 240.0
+offset_right = 620.0
+offset_bottom = 296.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 304.0
+offset_right = 620.0
+offset_bottom = 340.0
+theme_override_constants/separation = 12
+alignment = 1
