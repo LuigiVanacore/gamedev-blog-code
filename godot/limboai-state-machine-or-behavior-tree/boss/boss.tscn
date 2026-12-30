@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://boss/boss.gd" id="1"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/boss_phase_one.tres" id="2"]
+[ext_resource type="BehaviorTree" path="res://ai/trees/boss_phase_two.tres" id="3"]
+
+[node name="Boss" type="Node"]
+script = ExtResource("1")
+
+[node name="LimboHSM" type="LimboHSM" parent="." node_paths=PackedStringArray("initial_state")]
+initial_state = NodePath("PhaseOne")
+
+[node name="PhaseOne" type="BTState" parent="LimboHSM"]
+behavior_tree = ExtResource("2")
+
+[node name="PhaseTwo" type="BTState" parent="LimboHSM"]
+behavior_tree = ExtResource("3")
+
+[node name="Defeated" type="LimboState" parent="LimboHSM"]

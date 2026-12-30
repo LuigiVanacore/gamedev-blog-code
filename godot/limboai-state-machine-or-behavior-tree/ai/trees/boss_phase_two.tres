@@ -1,0 +1,28 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/boss/health_below.gd" id="1_atg3w"]
+[ext_resource type="Script" path="res://ai/tasks/boss/attack.gd" id="2_ybvv8"]
+
+[sub_resource type="BTCondition" id="BTCondition_2wwlh"]
+script = ExtResource("1_atg3w")
+ratio = 0.0
+
+[sub_resource type="BTAction" id="BTAction_q22f5"]
+script = ExtResource("2_ybvv8")
+what = "fire"
+
+[sub_resource type="BTWait" id="BTWait_q4ard"]
+duration = 0.5
+
+[sub_resource type="BTSequence" id="BTSequence_6rott"]
+children = [SubResource("BTAction_q22f5"), SubResource("BTWait_q4ard")]
+
+[sub_resource type="BTRepeat" id="BTRepeat_vqhcg"]
+forever = true
+children = [SubResource("BTSequence_6rott")]
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_lmstd"]
+children = [SubResource("BTCondition_2wwlh"), SubResource("BTRepeat_vqhcg")]
+
+[resource]
+root_task = SubResource("BTDynamicSelector_lmstd")

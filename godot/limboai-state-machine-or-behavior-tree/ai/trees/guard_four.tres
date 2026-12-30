@@ -1,0 +1,48 @@
+[gd_resource type="BehaviorTree" format=3]
+
+[ext_resource type="Script" path="res://ai/tasks/guard/sees_player.gd" id="1_3djth"]
+[ext_resource type="Script" path="res://ai/tasks/guard/is_hurt.gd" id="2_kxhvo"]
+[ext_resource type="Script" path="res://ai/tasks/guard/act.gd" id="3_81usi"]
+[ext_resource type="Script" path="res://ai/tasks/guard/heal.gd" id="4_rtiua"]
+
+[sub_resource type="BTCondition" id="BTCondition_6ncbh"]
+script = ExtResource("1_3djth")
+
+[sub_resource type="BTCondition" id="BTCondition_cssmk"]
+script = ExtResource("2_kxhvo")
+
+[sub_resource type="BTAction" id="BTAction_837id"]
+script = ExtResource("3_81usi")
+what = "flee"
+
+[sub_resource type="BTDynamicSequence" id="BTDynamicSequence_tskrf"]
+children = [SubResource("BTCondition_6ncbh"), SubResource("BTCondition_cssmk"), SubResource("BTAction_837id")]
+
+[sub_resource type="BTCondition" id="BTCondition_s50jp"]
+script = ExtResource("1_3djth")
+
+[sub_resource type="BTAction" id="BTAction_jslpn"]
+script = ExtResource("3_81usi")
+what = "chase"
+
+[sub_resource type="BTDynamicSequence" id="BTDynamicSequence_s2x5g"]
+children = [SubResource("BTCondition_s50jp"), SubResource("BTAction_jslpn")]
+
+[sub_resource type="BTCondition" id="BTCondition_nsav7"]
+script = ExtResource("2_kxhvo")
+
+[sub_resource type="BTAction" id="BTAction_tft73"]
+script = ExtResource("4_rtiua")
+
+[sub_resource type="BTSequence" id="BTSequence_tkq66"]
+children = [SubResource("BTCondition_nsav7"), SubResource("BTAction_tft73")]
+
+[sub_resource type="BTAction" id="BTAction_0ymuj"]
+script = ExtResource("3_81usi")
+ticks = 60
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_qos4p"]
+children = [SubResource("BTDynamicSequence_tskrf"), SubResource("BTDynamicSequence_s2x5g"), SubResource("BTSequence_tkq66"), SubResource("BTAction_0ymuj")]
+
+[resource]
+root_task = SubResource("BTDynamicSelector_qos4p")

@@ -12,7 +12,30 @@ func _run() -> void:
 	_save("guard_plain", _guard(BTSelector.new(), BTSequence.new()))
 	_save("guard_half", _guard(BTDynamicSelector.new(), BTSequence.new()))
 	_save("guard_dynamic", _guard(BTDynamicSelector.new(), BTDynamicSequence.new()))
+	_save("guard_four", _add(BTDynamicSelector.new(), [
+		_add(BTDynamicSequence.new(), [
+			_task("guard/sees_player"), _task("guard/is_hurt"),
+			_task("guard/act", {"what": "flee"})]),
+		_add(BTDynamicSequence.new(), [
+			_task("guard/sees_player"), _task("guard/act", {"what": "chase"})]),
+		_add(BTSequence.new(), [
+			_task("guard/is_hurt"), _task("guard/heal")]),
+		_task("guard/act", {"what": "patrol", "ticks": Guard.PATROL_TICKS})]))
+	_save("boss_phase_one", _add(BTDynamicSelector.new(), [
+		_task("boss/health_below", {"ratio": 0.5}), _forever("sword")]))
+	_save("boss_phase_two", _add(BTDynamicSelector.new(), [
+		_task("boss/health_below", {"ratio": 0.0}), _forever("fire")]))
 	quit()
+
+
+## Attacks, waits half a second, and starts again.
+func _forever(attack: String) -> BTTask:
+	var wait := BTWait.new()
+	wait.duration = 0.5
+	var again := BTRepeat.new()
+	again.forever = true
+	return _add(again, [_add(BTSequence.new(), [
+		_task("boss/attack", {"what": attack}), wait])])
 
 
 func _guard(root_task: BTTask, attack: BTTask) -> BTTask:
