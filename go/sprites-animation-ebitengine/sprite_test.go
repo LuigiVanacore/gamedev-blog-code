@@ -94,3 +94,58 @@ func TestFlipKeepsTheSpriteInPlace(t *testing.T) {
 		t.Fatalf("flip without a pivot covers %v to %v", x1, x0)
 	}
 }
+
+func TestOnceStopsOnTheLastFrame(t *testing.T) {
+	var a Animator
+	hit := testAnimation(3, 0.25)
+	hit.Once = true
+	a.Play(hit)
+	for tick, want := range []bool{false, false, true, true} {
+		a.Update(0.25)
+		if a.Finished() != want {
+			t.Fatalf("tick %d: finished is %v", tick+1, a.Finished())
+		}
+	}
+	if a.Frame() != hit.Frames[2] {
+		t.Fatal("it should stay on the last frame")
+	}
+}
+
+// Two attacks in a row: the second must start from its first frame.
+func TestAttackCanStartAgain(t *testing.T) {
+	g, err := NewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const dt = 1.0 / 60
+	for attack := range 2 {
+		g.step(1, 0, true, dt)
+		if g.animator.Frame() != g.attack.Frames[0] {
+			t.Fatalf("attack %d does not start from the first frame", attack+1)
+		}
+		ticks := 1
+		for ; g.attacking; ticks++ {
+			g.step(1, 0, false, dt)
+		}
+		if ticks != 22 || g.x != screenWidth/2 {
+			t.Fatalf("%d ticks, x %v", ticks, g.x)
+		}
+	}
+}
+
+func TestFacing(t *testing.T) {
+	g, err := NewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		dx, dy float64
+		facing Facing
+		left   bool
+	}{{-1, 0, Side, true}, {0, 0, Side, true}, {0, 1, Down, true}, {0, 0, Down, true}, {0, -1, Up, true}, {0.7, 0.7, Side, false}} {
+		g.step(c.dx, c.dy, false, 0.01)
+		if g.facing != c.facing || g.faceLeft != c.left {
+			t.Fatalf("%v, %v: facing %v, left %v", c.dx, c.dy, g.facing, g.faceLeft)
+		}
+	}
+}
