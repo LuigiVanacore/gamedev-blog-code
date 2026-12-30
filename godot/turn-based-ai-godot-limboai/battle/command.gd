@@ -13,3 +13,7 @@ static func attack(p_move: Move) -> Command:
 
 static func potion() -> Command:
 	return Command.new()
+
+
+func label() -> String:
+	return move.name if move else "Potion"
