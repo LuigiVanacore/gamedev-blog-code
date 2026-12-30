@@ -1,7 +1,7 @@
 extends Node
 ## Checks every claim of the article.
 ##   godot --headless --path . --import
-##   godot --headless --path .
+##   godot --headless --path . res://verify.tscn
 
 const STATS_PATH := "res://checks/bad_stats.tres"
 
@@ -17,6 +17,9 @@ func _ready() -> void:
 	_check_local_to_scene()
 	_check_monster()
 	_check_catalog()
+	await _check_room()
+	_check_sword()
+	_check_preview()
 	print("%d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -130,6 +133,52 @@ func _check_catalog() -> void:
 	_expect(catalog.find_species(&"fernkit") == load("res://data/species/fernkit.tres"), "an id finds the species")
 	print("  DirAccess:      %s" % ", ".join(DirAccess.get_files_at("res://data/species")))
 	print("  ResourceLoader: %s" % ", ".join(ResourceLoader.list_directory("res://data/species")))
+
+
+func _check_room() -> void:
+	print("The room")
+	var room := (load("res://room/room.tscn") as PackedScene).instantiate()
+	add_child(room)
+	await get_tree().process_frame
+	var first := room.get_node("Monsters/First") as MonsterView
+	var second := room.get_node("Monsters/Second") as MonsterView
+	first.hit.pressed.emit()
+	_expect(first.health.value == 17 and second.health.value == 20, "the button hurts one monster only")
+	for i in 10:
+		first.take_damage(3)
+	_expect(first.health.value == 0 and first.hit.disabled, "and stops at zero")
+	room.queue_free()
+
+
+func _check_sword() -> void:
+	print("The sword")
+	var iron := load("res://data/swords/iron_sword.tres") as SwordData
+	var mine := Sword.new(iron)
+	var in_the_shop := Sword.new(iron)
+	mine.upgrades += 1
+	print("  %s %d, %s %d" % [mine.display_name(), mine.damage(), in_the_shop.display_name(), in_the_shop.damage()])
+	_expect(mine.damage() == 14 and in_the_shop.damage() == 12, "an upgrade needs no copy")
+	var forged := iron.duplicate(true) as SwordData
+	forged.id = &"forged_1"
+	forged.display_name = "Dawnbreaker"
+	forged.effects.append(&"light")
+	_expect(iron.effects.size() == 1, "a forged sword does not change the one in the shop")
+	var shallow := iron.duplicate() as SwordData
+	shallow.effects.append(&"light")
+	_expect(iron.effects.size() == 2, "with a plain duplicate() it does")
+	iron.effects.pop_back()
+
+
+func _check_preview() -> void:
+	print("The preview")
+	var preview := (load("res://preview/preview.tscn") as PackedScene).instantiate() as Sprite2D
+	var coat: Coat = preview.coat
+	coat.tint = Color.RED
+	_expect(preview.modulate == Color.RED, "the node follows the resource")
+	preview.coat = null
+	coat.tint = Color.BLUE
+	_expect(preview.modulate == Color.WHITE, "and stops when it gets another one")
+	preview.free()
 
 
 func _expect(condition: bool, label: String) -> void:

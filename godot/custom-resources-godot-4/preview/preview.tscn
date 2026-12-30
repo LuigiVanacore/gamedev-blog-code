@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://preview/coat_preview.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/fernkit.png" id="2"]
+[ext_resource type="Resource" path="res://preview/autumn.tres" id="3"]
+
+[node name="Preview" type="Sprite2D"]
+texture_filter = 1
+position = Vector2(320, 180)
+scale = Vector2(10, 10)
+texture = ExtResource("2")
+script = ExtResource("1")
+coat = ExtResource("3")
