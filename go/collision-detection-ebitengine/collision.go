@@ -20,7 +20,8 @@ type Body struct {
 	Layer        Layer // what this body is
 	Mask         Layer // what it wants to hear about
 	OnHit        func(other *Body)
-	Dead         bool // removed at the end of the tick
+	Dead         bool    // removed at the end of the tick
+	hitBefore    []*Body // for shots that go through: never hit twice
 }
 
 // overlap compares squared distances, so it needs no square root.
@@ -30,9 +31,10 @@ func overlap(a, b *Body) bool {
 	return dx*dx+dy*dy < reach*reach
 }
 
-// World holds every body.
+// World holds every body, and the walls that stop them.
 type World struct {
 	bodies []*Body
+	walls  []Wall
 }
 
 func (w *World) Add(b *Body) {
@@ -51,6 +53,9 @@ func (w *World) Collide() {
 			if a.Dead || b.Dead || !overlap(a, b) {
 				continue
 			}
+			if slices.Contains(a.hitBefore, b) || slices.Contains(b.hitBefore, a) {
+				continue
+			}
 			if aWants {
 				a.OnHit(b)
 			}
@@ -66,8 +71,44 @@ func (w *World) RemoveDead() {
 	w.bodies = slices.DeleteFunc(w.bodies, func(b *Body) bool { return b.Dead })
 }
 
-// push moves two bodies apart by half of the overlap each.
-func push(a, b *Body) {
+// Wall is a rectangle. X and Y are its top left corner.
+type Wall struct {
+	X, Y, W, H float64
+}
+
+// touches treats the body as a square, which is what fits in a corridor.
+func (w Wall) touches(b *Body) bool {
+	return b.X+b.Radius > w.X && b.X-b.Radius < w.X+w.W &&
+		b.Y+b.Radius > w.Y && b.Y-b.Radius < w.Y+w.H
+}
+
+// Move moves a body and stops it at the walls, one axis at a time.
+func (w *World) Move(b *Body, dx, dy float64) {
+	b.X += dx
+	for _, wall := range w.walls {
+		if dx > 0 && wall.touches(b) {
+			b.X = wall.X - b.Radius
+		} else if dx < 0 && wall.touches(b) {
+			b.X = wall.X + wall.W + b.Radius
+		}
+	}
+	b.Y += dy
+	for _, wall := range w.walls {
+		if dy > 0 && wall.touches(b) {
+			b.Y = wall.Y - b.Radius
+		} else if dy < 0 && wall.touches(b) {
+			b.Y = wall.Y + wall.H + b.Radius
+		}
+	}
+}
+
+// Blocked tells if a body is inside a wall.
+func (w *World) Blocked(b *Body) bool {
+	return slices.ContainsFunc(w.walls, func(wall Wall) bool { return wall.touches(b) })
+}
+
+// Push moves two bodies apart by half of the overlap each.
+func (w *World) Push(a, b *Body) {
 	dx, dy := b.X-a.X, b.Y-a.Y
 	distance := math.Hypot(dx, dy)
 	overlapping := a.Radius + b.Radius - distance
@@ -79,8 +120,8 @@ func push(a, b *Body) {
 	}
 	moveX := dx / distance * overlapping / 2
 	moveY := dy / distance * overlapping / 2
-	a.X, a.Y = a.X-moveX, a.Y-moveY
-	b.X, b.Y = b.X+moveX, b.Y+moveY
+	w.Move(a, -moveX, -moveY)
+	w.Move(b, moveX, moveY)
 }
 
 // sweptOverlap tells if a circle that moves from (x0, y0) to (x1, y1) touches b

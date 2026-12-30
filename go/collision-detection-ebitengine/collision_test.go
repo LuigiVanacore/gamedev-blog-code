@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"testing"
 )
@@ -71,15 +72,94 @@ func TestRemovingInsideTheLoopSkips(t *testing.T) {
 }
 
 func TestPush(t *testing.T) {
+	var w World
 	a, b := &Body{Radius: 5}, &Body{X: 4, Radius: 5}
-	push(a, b)
+	w.Push(a, b)
 	if a.X != -3 || b.X != 7 {
 		t.Fatalf("a %v, b %v", a.X, b.X)
 	}
 	same := &Body{X: a.X, Radius: 5}
-	push(a, same)
+	w.Push(a, same)
 	if overlap(a, same) {
 		t.Fatal("two bodies in the same place did not separate")
+	}
+}
+
+// A shot that goes through hurts each enemy once, however long it stays inside.
+func TestShotGoesThrough(t *testing.T) {
+	var w World
+	damage := map[*Body]int{}
+	hitsLeft := 2
+	shot := &Body{X: -20, Radius: 2, Layer: LayerShot, Mask: LayerEnemy}
+	shot.OnHit = func(enemy *Body) {
+		shot.hitBefore = append(shot.hitBefore, enemy)
+		hitsLeft--
+		shot.Dead = hitsLeft == 0
+	}
+	w.Add(shot)
+	for x := range 3 {
+		enemy := &Body{X: float64(x * 30), Radius: 6, Layer: LayerEnemy, Mask: LayerShot}
+		enemy.OnHit = func(*Body) { damage[enemy]++ }
+		w.Add(enemy)
+	}
+	enemies := w.bodies[1:]
+	for range 100 {
+		shot.X++
+		w.Collide()
+	}
+	if damage[enemies[0]] != 1 || damage[enemies[1]] != 1 || damage[enemies[2]] != 0 {
+		t.Fatalf("damage %d, %d, %d", damage[enemies[0]], damage[enemies[1]], damage[enemies[2]])
+	}
+}
+
+// Walking diagonally into a wall stops one axis and keeps the other.
+func TestSlideAlongAWall(t *testing.T) {
+	w := World{walls: []Wall{{X: 100, Y: 0, W: 20, H: 200}}}
+	b := &Body{X: 90, Y: 50, Radius: 5}
+	for range 60 {
+		w.Move(b, 0.7, 0.7)
+	}
+	if b.X != 95 || b.Y < 91.9 || b.Y > 92.1 {
+		t.Fatalf("body at %v, %v", b.X, b.Y)
+	}
+	w.Move(b, -1, 0)
+	if b.X != 94 {
+		t.Fatal("the wall should let it go")
+	}
+}
+
+func TestWallStopsEverySide(t *testing.T) {
+	w := World{walls: []Wall{{X: 100, Y: 100, W: 20, H: 20}}}
+	for _, c := range []struct{ x, y, dx, dy, wantX, wantY float64 }{
+		{90, 110, 8, 0, 95, 110}, {130, 110, -8, 0, 125, 110},
+		{110, 90, 0, 8, 110, 95}, {110, 130, 0, -8, 110, 125},
+	} {
+		b := &Body{X: c.x, Y: c.y, Radius: 5}
+		w.Move(b, c.dx, c.dy)
+		if b.X != c.wantX || b.Y != c.wantY {
+			t.Errorf("from %v, %v: ends at %v, %v", c.x, c.y, b.X, b.Y)
+		}
+	}
+}
+
+// Ten minutes of the real game, without a window: nobody ends inside a wall and
+// no position becomes NaN.
+func TestGameKeepsItsRules(t *testing.T) {
+	g, err := NewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for tick := range 10 * 60 * 60 {
+		angle := float64(tick) / 100
+		g.step(math.Cos(angle), math.Sin(angle), 1.0/60)
+		if len(g.world.bodies) != 1+len(g.enemies)+len(g.shots) {
+			t.Fatalf("tick %d: %d bodies, %d enemies, %d shots", tick, len(g.world.bodies), len(g.enemies), len(g.shots))
+		}
+		for _, b := range g.world.bodies {
+			if math.IsNaN(b.X) || math.IsNaN(b.Y) || g.world.Blocked(b) {
+				t.Fatalf("tick %d: body at %v, %v", tick, b.X, b.Y)
+			}
+		}
 	}
 }
 
