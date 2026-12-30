@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prints which task of the villager is running, for 12 seconds of game time.
-##   godot --headless --fixed-fps 60 --path . --script res://wander/trace.gd
+##   godot --headless --fixed-fps 60 --path . --script res://checks/trace.gd
 
 const SECONDS := 12
 
@@ -11,9 +11,13 @@ func _init() -> void:
 
 func _run() -> void:
 	seed(3)
+	var town := Town.new()
+	root.add_child(town)
 	var villager: Villager = (load("res://wander/villager.tscn") as PackedScene).instantiate()
-	root.add_child(villager)
+	villager.town = town
 	var player: BTPlayer = villager.get_node("BTPlayer")
+	player.behavior_tree = load("res://ai/trees/wander.tres")
+	town.add_child(villager)
 	var last := ""
 	for tick in SECONDS * 60:
 		await physics_frame
@@ -23,5 +27,5 @@ func _run() -> void:
 			if task.status == BTTask.RUNNING and task.get_task_name() != last:
 				last = task.get_task_name()
 				print("%5.2f s  %-22s cell %s" % [tick / 60.0, last, villager.cell])
-	villager.free()
+	town.free()
 	quit()
