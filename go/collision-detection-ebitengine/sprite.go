@@ -31,6 +31,7 @@ func cutRow(sheet *ebiten.Image, row, count, size int) []*ebiten.Image {
 type Animation struct {
 	Frames    []*ebiten.Image
 	FrameTime float64 // seconds
+	Once      bool    // stop on the last frame instead of starting again
 }
 
 // Animator plays one animation at a time.
@@ -54,8 +55,17 @@ func (a *Animator) Update(dt float64) {
 }
 
 func (a *Animator) Frame() *ebiten.Image {
-	index := int(a.elapsed/a.current.FrameTime) % len(a.current.Frames)
-	return a.current.Frames[index]
+	index := int(a.elapsed / a.current.FrameTime)
+	if a.current.Once {
+		index = min(index, len(a.current.Frames)-1)
+	}
+	return a.current.Frames[index%len(a.current.Frames)]
+}
+
+// Finished tells if an animation that plays once has reached its end.
+func (a *Animator) Finished() bool {
+	length := a.current.FrameTime * float64(len(a.current.Frames))
+	return a.current.Once && a.elapsed >= length
 }
 
 // spriteGeoM places a sprite so that the middle of its feet is at (x, y).
@@ -71,6 +81,7 @@ func spriteGeoM(img *ebiten.Image, x, y float64, faceLeft bool) ebiten.GeoM {
 	return m
 }
 
+// drawSprite draws a frame with the middle of its feet at (x, y).
 func drawSprite(screen, img *ebiten.Image, x, y float64, faceLeft bool) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM = spriteGeoM(img, x, y, faceLeft)
