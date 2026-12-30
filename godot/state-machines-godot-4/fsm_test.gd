@@ -12,10 +12,10 @@ class IdleState extends State:
 	var ticks: int = 0
 
 	func enter(previous: StringName) -> void:
-		(owner_node as Player).log_event("Idle.enter (from %s)" % [previous if previous != &"" else "nothing"])
+		(owner_node as Recorder).log_event("Idle.enter (from %s)" % [previous if previous != &"" else "nothing"])
 
 	func exit() -> void:
-		(owner_node as Player).log_event("Idle.exit")
+		(owner_node as Recorder).log_event("Idle.exit")
 
 	func update(_delta: float) -> void:
 		ticks += 1
@@ -26,10 +26,10 @@ class IdleState extends State:
 
 class RunState extends State:
 	func enter(previous: StringName) -> void:
-		(owner_node as Player).log_event("Run.enter (from %s)" % previous)
+		(owner_node as Recorder).log_event("Run.enter (from %s)" % previous)
 
 	func exit() -> void:
-		(owner_node as Player).log_event("Run.exit")
+		(owner_node as Recorder).log_event("Run.exit")
 
 	func update(_delta: float) -> void:
 		transitioned.emit(&"Jump")
@@ -37,16 +37,16 @@ class RunState extends State:
 
 class JumpState extends State:
 	func enter(previous: StringName) -> void:
-		(owner_node as Player).log_event("Jump.enter (from %s)" % previous)
+		(owner_node as Recorder).log_event("Jump.enter (from %s)" % previous)
 
 	func exit() -> void:
-		(owner_node as Player).log_event("Jump.exit")
+		(owner_node as Recorder).log_event("Jump.exit")
 
 	func update(_delta: float) -> void:
 		transitioned.emit(&"Idle")
 
 
-class Player extends Node:
+class Recorder extends Node:
 	var events: Array[String] = []
 
 	func log_event(text: String) -> void:
@@ -58,7 +58,7 @@ func _initialize() -> void:
 
 	# Built detached from the tree on purpose: inside _initialize() the scene
 	# tree is not iterating, so Godot would fire _ready() late and double up.
-	var player := Player.new()
+	var player := Recorder.new()
 	player.name = "Player"
 
 	var machine := StateMachine.new()
