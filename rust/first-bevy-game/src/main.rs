@@ -1,5 +1,5 @@
-//! A ship that turns and accelerates among drifting rocks.
-//! Arrows or A, W, D to fly.
+//! A ship that turns, accelerates and shoots among drifting rocks.
+//! Arrows or A, W, D to fly, space to shoot.
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -8,6 +8,9 @@ const TURN_SPEED: f32 = 4.0; // radians per second
 const THRUST: f32 = 450.0; // pixels per second, every second
 const MAX_SPEED: f32 = 420.0; // pixels per second
 const DRAG: f32 = 0.8; // how quickly the ship slows down without the engine
+const SHOT_SPEED: f32 = 700.0; // pixels per second
+const SHOT_SECONDS: f32 = 1.0; // how long a shot lives
+const NOSE: f32 = 28.0; // from the center of the ship to its tip
 const EDGE: f32 = 40.0; // how far outside the window things go before they come back
 
 /// Marks the ship of the player.
@@ -25,6 +28,10 @@ struct Spin(f32);
 /// Leaves from one side of the window and comes back from the other.
 #[derive(Component)]
 struct Wrap;
+
+/// Removes the entity when the time is over.
+#[derive(Component)]
+struct Lifetime(Timer);
 
 fn main() {
     App::new()
@@ -46,7 +53,10 @@ fn game(app: &mut App) {
     app.add_systems(Startup, (spawn_camera, spawn_ship, spawn_rocks))
         .add_systems(
             Update,
-            (turn_ship, push_ship, move_all, spin_all, wrap_all).chain(),
+            (
+                turn_ship, push_ship, shoot, move_all, spin_all, wrap_all, expire,
+            )
+                .chain(),
         );
 }
 
@@ -113,6 +123,31 @@ fn push_ship(
     velocity.0 *= (-DRAG * dt).exp();
 }
 
+fn shoot(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    assets: Res<AssetServer>,
+    ship: Single<(&Transform, &Velocity), With<Player>>,
+) {
+    if !keys.just_pressed(KeyCode::Space) {
+        return;
+    }
+    let (transform, velocity) = ship.into_inner();
+    let forward = transform.up().truncate();
+    let nose = transform.translation.truncate() + forward * NOSE;
+    commands.spawn((
+        Sprite::from_image(assets.load("laser.png")),
+        Transform {
+            translation: nose.extend(1.0),
+            rotation: transform.rotation,
+            scale: Vec3::splat(0.6),
+        },
+        Velocity(velocity.0 + forward * SHOT_SPEED),
+        Wrap,
+        Lifetime(Timer::from_seconds(SHOT_SECONDS, TimerMode::Once)),
+    ));
+}
+
 fn move_all(time: Res<Time>, mut things: Query<(&Velocity, &mut Transform)>) {
     for (velocity, mut transform) in &mut things {
         transform.translation += velocity.0.extend(0.0) * time.delta_secs();
@@ -137,6 +172,14 @@ fn wrap_all(
         }
         if at.y.abs() > half.y {
             at.y = -half.y * at.y.signum();
+        }
+    }
+}
+
+fn expire(mut commands: Commands, time: Res<Time>, mut things: Query<(Entity, &mut Lifetime)>) {
+    for (entity, mut lifetime) in &mut things {
+        if lifetime.0.tick(time.delta()).is_finished() {
+            commands.entity(entity).despawn();
         }
     }
 }
