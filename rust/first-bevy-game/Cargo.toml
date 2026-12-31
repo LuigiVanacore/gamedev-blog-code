@@ -1,0 +1,21 @@
+[package]
+name = "first-bevy-game"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Only the 2D half of the engine: no 3D renderer, no audio, no UI.
+bevy = { version = "0.20.1", default-features = false, features = ["2d"] }
+
+[features]
+# cargo run --features dev: the engine stays in a library of its own, so linking is faster.
+dev = ["bevy/dynamic_linking"]
+
+# Your code: a little optimization, so that it still compiles fast.
+[profile.dev]
+opt-level = 1
+
+# Bevy and the other crates: full optimization, paid once.
+[profile.dev.package."*"]
+opt-level = 3
