@@ -183,3 +183,6 @@ fn expire(mut commands: Commands, time: Res<Time>, mut things: Query<(Entity, &m
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
