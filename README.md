@@ -36,6 +36,7 @@ with the commands to run it.
 | Folder | Article | What is inside |
 | --- | --- | --- |
 | [`why-rust-games-use-ecs`](rust/why-rust-games-use-ecs/) | [Why Rust Games Use an ECS: A Borrow Checker Story](https://luigivanacore.com/rust/why-rust-games-use-ecs/) | from a compiler error to a small ECS, in four steps |
+| [`first-bevy-game`](rust/first-bevy-game/) | [Your First Bevy Game, for Rust Developers](https://luigivanacore.com/rust/first-bevy-game/) | a ship, rocks and shots in Bevy, with tests that play without a window |
 
 ## Java
 
@@ -53,4 +54,4 @@ Ebitengine 2.10.7. LimboAI 1.9.0 needs Godot 4.8: on Godot 4.7 stay with 1.8.1.
 ## License
 
 [MIT](LICENSE): use the code in your own games, free or commercial. Keep the copyright notice
-with it. LimboAI, GUT, Ebitengine and LibGDX are not included here and have their own licenses.
+with it. LimboAI, GUT, Ebitengine, Bevy and LibGDX are not included here and have their own licenses.
