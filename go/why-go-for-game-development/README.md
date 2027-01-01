@@ -6,17 +6,22 @@ Code for the article [Is Go Good for Game Development? Where It Fits](https://lu
 | --- | --- |
 | `main.go` | the same simulation with 0, 59 and 945 KB of garbage per frame, and the time of the frames |
 | `clock_windows.go`, `clock_other.go` | a clock that is precise enough for one frame |
+| `escape.go` | two functions that write `&Bullet{}`: one makes an object, the other does not |
 | `overlay.go` | a debug text made in every frame, and two versions that make no garbage |
 | `parallel.go` | a system in one loop, with one goroutine per entity, and with one per core |
+| `vec.go` | vectors without operator overloading |
+| `embedded/` | a program that carries its own map inside, with `go:embed` |
 | `loading/` | a level that loads in the background while the game draws, with Ebitengine 2.9.9 |
 
 Needs Go 1.26 or later. With Ebitengine 2.9, `loading` needs a C compiler on macOS and Linux.
 
 ```sh
-go test .
+go test . ./loading
 go run .                         # one minute of frames, without waiting
 go run . -paced -frames 900      # 15 seconds for each line, waiting like a game
 go test -run xxx -bench . -benchmem .
+go run ./embedded
+go build -gcflags=-m .           # which values go on the heap
 go run ./loading                 # -block and -tiles 64 show the two worse ways
 ```
 
