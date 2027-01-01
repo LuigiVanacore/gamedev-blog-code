@@ -8,7 +8,7 @@ var (
 )
 
 func frameStats(i int) Stats {
-	return Stats{FPS: 59.9, Entities: 20_000 + i%100, X: float64(i % 640), Y: float64(i % 480)}
+	return Stats{FPS: 58.5 + float64(i%30)/10, Entities: 20_000 + i%100, X: float64(i%640) + 0.25, Y: float64(i%480) + 0.25}
 }
 
 func TestOverlaysAgree(t *testing.T) {

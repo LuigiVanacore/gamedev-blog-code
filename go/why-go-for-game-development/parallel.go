@@ -17,7 +17,7 @@ func move(from, to int) {
 	}
 }
 
-// steer costs about 50 times more: every entity turns towards the nearest of 64 targets.
+// steer costs about 40 times more: every entity turns towards the nearest of 64 targets.
 func steer(from, to int) {
 	for i := from; i < to; i++ {
 		p, best, target := positions[i], math.MaxFloat64, Vec{}
