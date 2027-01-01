@@ -75,6 +75,7 @@ func (g *Game) onLoaded(result LoadResult) {
 func (g *Game) sendTiles() {
 	for range min(g.tilesPerFrame, len(g.waiting)) {
 		tile := g.waiting[0]
+		g.waiting[0] = Tile{} // or the pixels stay in memory for the whole game
 		g.waiting = g.waiting[1:]
 		sent := ebiten.NewImageFromImage(tile.Pixels)
 		g.level = append(g.level, LevelTile{At: tile.At, Image: sent})
